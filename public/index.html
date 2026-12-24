@@ -111,7 +111,7 @@ input{--fill:#1d0c45;border:4px solid transparent;border-radius:24px;background-
 input:focus{--fill:#35177f;border-color:transparent;scale:1.04;box-shadow:0 0 0 4px rgba(255,255,255,.25),0 0 34px var(--pink)}
 input.jig{animation:rainbow2 4s linear infinite,jig .25s}
 .tile{font:800 19px Figtree,sans-serif;border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink)}
-.tile:not(:disabled):hover{animation:jelly .5s}.tile:not(:disabled):active{translate:0 5px;box-shadow:0 2px 0 var(--ink)}
+.tile{transition:scale .18s,transform .08s,box-shadow .08s}@media(hover:hover){.tile:not(:disabled):hover{scale:1.02}}.tile:not(:disabled):active{translate:0 5px;box-shadow:0 2px 0 var(--ink)}
 .tile.sel{box-shadow:0 2px 0 var(--ink)}
 .testbadge{background:var(--mint);color:var(--ink);font-weight:800;padding:4px 12px;border-radius:99px;animation:wob 2s ease-in-out infinite}
 .top{flex-wrap:wrap}
@@ -528,8 +528,11 @@ function render(){
   const mine=myAns(),host=isHost();
   const k=G.phase+'|'+G.round+'|'+G.qid;
   if(G.phase==='question'&&qKey!==k){qKey=k;qStart=Date.now()}
-  const s=[G.phase,G.round,P.length,mine?mine.choice:'-',A.filter(a=>a.round===G.round).length,JSON.stringify(G.scores),Object.keys(T).length,G.err||'',err,host,G.phase==='topic'?pickerId():'',stuck].join('|');
-  if(s===sig)return;sig=s;
+  const got=A.filter(a=>a.round===G.round).length,meta=`${mine?'Válaszod beküldve. ':''}${got}/${P.length} játékos válaszolt`;
+  const s=[G.phase,G.round,P.length,mine?mine.choice:'-',G.phase==='question'?'':got,JSON.stringify(G.scores),Object.keys(T).length,G.err||'',err,host,G.phase==='topic'?pickerId():'',stuck].join('|');
+  // Kérdés közben mások válasza csak a számlálót írja át, a válaszgombok nem épülnek újra.
+  if(s===sig){const m=G.phase==='question'&&document.getElementById('meta');if(m&&m.textContent!==meta)m.textContent=meta;return}
+  sig=s;
   const sk=G.phase+'|'+G.round,fresh=sk!==scr;scr=sk;$app.className='g'+(fresh?' fresh':'');
   let h=`<header class="top">${TEST?'':`<span class="codepill">${esc(code)}</span>`}${TEST?'<span class="testbadge">TESZT</span>':''}${G.round?`<span class="dots ${G.total>5?'many':''}" title="${G.round}/${G.total}. kör">${Array.from({length:G.total},(_,i)=>`<i class="${i+1<G.round||(i+1===G.round&&(G.phase==='reveal'||G.phase==='final'))?'done':i+1===G.round?'cur':''}"></i>`).join('')}</span>`:''}${['topic','question','reveal'].includes(G.phase)?'<button class="chip exit" data-a="askquit">Kilépés</button>':''}</header>`;
   if(err)h+=`<p class="err">${esc(err)}</p>`;
@@ -548,10 +551,9 @@ function render(){
     if(G.err)h+=`<p class="err c">${esc(G.err)}</p>`;
     if((host||stuck)&&picker!==ME.id&&!T[G.round])h+=`<button class="sec" data-a="rand">Véletlen téma, ha elakad</button>`;
   }else if(G.phase==='question'){
-    const got=A.filter(a=>a.round===G.round).length;
     h+=`<div class="qtop"><span class="topic">${esc(G.topic)}</span><div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle id="rg" class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="sec"></b></div></div><h2 class="qq in">${esc(G.q)}</h2>`;
     h+=G.options.map((o,i)=>`<button class="tile ${mine?(mine.choice===i?'sel':'dim'):''}" style="--c:${COL[i]};--i:${i}" data-a="ans" data-v="${i}" ${mine?'disabled':''}><span class="sh">${SH[i]}</span><span>${esc(o)}</span></button>`).join('');
-    h+=`<p class="meta">${mine?'Válaszod beküldve. ':''}${got}/${P.length} játékos válaszolt</p>`;
+    h+=`<p class="meta" id="meta">${meta}</p>`;
   }else if(G.phase==='reveal'){
     const ok=mine&&mine.choice===G.correct,g=(G.gains&&G.gains[ME.id])||0;
     h+=`<div class="rev"><h2 class="qq">${esc(G.q)}</h2>`;
