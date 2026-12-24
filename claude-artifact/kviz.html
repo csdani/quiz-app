@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Villám Kvíz</title>
+<meta name="claude:search" content="Többjátékos kvízjáték telefonra. Egy host létrehoz egy szobát, a barátok kóddal csatlakoznak. Minden körben valaki témát választ, a Claude kérdést készít, mindenki időre válaszol, a program pontoz és rangsorol. Hasonló a Kahoothoz.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#120F2B;--plum:#1f1a47;--plum2:#2c2666;--paper:#FFF6E5;--mu:#a9a3d6;--pink:#FF4F81;--sun:#FFC93C;--mint:#2EE6A6;--blue:#4C6FFF;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--ink);color:var(--paper);font:17px/1.4 Figtree,system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:70vmax;height:70vmax;border-radius:50%;filter:blur(60px);opacity:.45;animation:drift 24s ease-in-out infinite alternate}
+body::before{background:radial-gradient(circle,var(--pink),transparent 65%);top:-30vmax;left:-25vmax}
+body::after{background:radial-gradient(circle,var(--blue),transparent 65%);bottom:-30vmax;right:-25vmax;animation-delay:-12s}
+@keyframes drift{to{transform:translate(18vmax,12vmax) scale(1.15)}}
+#app{max-width:480px;margin:0 auto;padding:14px 16px 40px;position:relative}
+h1,h2,h3{font-family:"Bricolage Grotesque",Figtree,sans-serif;margin:0;line-height:1.05}
+h2{font-size:26px;font-weight:700}h3{font-size:19px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mu{color:var(--mu)}.c{text-align:center}.err{color:#ff8a8a;font-size:15px;min-height:1em;margin:6px 0 0}
+.panel{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:18px;margin:14px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hero{padding:26px 4px 8px}.logo{font-size:76px;font-weight:800;letter-spacing:-2px;line-height:.9;font-variation-settings:"wdth" 90}
+.logo span{display:inline-block;animation:wave 2.4s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--i)*90ms)}
+.logo span:nth-child(odd){color:var(--sun)}
+@keyframes wave{0%{transform:translateY(60px) rotate(8deg);opacity:0}45%{transform:translateY(-14px) rotate(-3deg);opacity:1}60%,100%{transform:none;opacity:1}}
+.sub{color:var(--mu);margin:12px 0 0;font-size:18px}
+input{width:100%;padding:15px 16px;border-radius:16px;border:2px solid transparent;background:rgba(255,255,255,.09);color:var(--paper);font:inherit;font-size:18px;margin:6px 0;outline:0;transition:border-color .2s,background .2s}
+input:focus{border-color:var(--sun);background:rgba(255,255,255,.13)}input::placeholder{color:#8b85bd}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;color:var(--ink);background:var(--sun);width:100%;padding:15px;margin:8px 0;border-radius:18px;box-shadow:0 5px 0 #b98a0c;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #b98a0c}button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+button.sec{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}button.sec:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap}
+.chip{width:auto;flex:1;min-width:56px;margin:0;padding:11px 14px;background:rgba(255,255,255,.09);color:var(--paper);box-shadow:none;font-weight:600;transition:background .2s,transform .2s}
+.chip.on{background:var(--mint);color:var(--ink);transform:scale(1.06)}.chip:active{transform:scale(.95)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 2px}
+.codepill{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:4px;background:rgba(255,255,255,.1);padding:6px 14px;border-radius:99px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.18);transition:all .4s}
+.dots i.done{background:var(--mint)}.dots i.cur{background:var(--sun);transform:scale(1.35);box-shadow:0 0 14px var(--sun)}
+.codes{display:flex;gap:10px;justify-content:center;margin:10px 0 14px;perspective:600px}
+.codes b{font:800 54px/1 "Bricolage Grotesque",sans-serif;width:64px;height:84px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(160deg,var(--plum2),var(--plum));box-shadow:0 6px 0 rgba(0,0,0,.3);color:var(--sun)}
+.fresh .codes b{animation:flip .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i)*120ms + .15s)}
+@keyframes flip{from{transform:rotateX(-100deg);opacity:0}to{transform:none;opacity:1}}
+.count{background:var(--pink);font-size:14px;border-radius:99px;padding:1px 10px}
+.crew{display:flex;flex-wrap:wrap;gap:10px}.who{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:99px;padding:5px 14px 5px 5px;font-weight:600}
+.who em{font-style:normal;font-size:12px;background:var(--sun);color:var(--ink);border-radius:99px;padding:1px 8px}
+.av{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;font:800 16px "Bricolage Grotesque",sans-serif;color:#120F2B;background:hsl(var(--h) 90% 66%);flex:none}
+.pop{animation:pop .6s cubic-bezier(.3,1.7,.5,1) both}@keyframes pop{from{transform:scale(0)}to{transform:none}}
+.in{opacity:1}.fresh .in{animation:rise .55s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes rise{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+.wait{text-align:center;padding:70px 0}.wait h2{margin-top:22px}
+.dots3{display:flex;gap:10px;justify-content:center}.dots3 i{width:16px;height:16px;border-radius:50%;background:var(--sun);animation:bob 1s ease-in-out infinite}
+.dots3 i:nth-child(2){background:var(--pink);animation-delay:.15s}.dots3 i:nth-child(3){background:var(--mint);animation-delay:.3s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.orb{width:96px;height:96px;margin:0 auto;border-radius:50%;background:conic-gradient(var(--pink),var(--sun),var(--mint),var(--blue),var(--pink));animation:spin 2s linear infinite,breathe 1.6s ease-in-out infinite;filter:blur(1px)}
+@keyframes spin{to{rotate:360deg}}@keyframes breathe{50%{scale:1.18}}
+.spin{width:36px;height:36px;border:4px solid rgba(255,255,255,.15);border-top-color:var(--sun);border-radius:50%;animation:spin .9s linear infinite;margin:18px auto}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 4px}
+.topic{background:rgba(255,255,255,.1);padding:6px 14px;border-radius:99px;font-weight:600;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ring{position:relative;width:76px;height:76px;flex:none}.ring svg{width:100%;height:100%;rotate:-90deg}
+.ring circle{fill:none;stroke-width:9;stroke-linecap:round}.ring .bg{stroke:rgba(255,255,255,.12)}.ring .fg{stroke:var(--mint);transition:stroke-dashoffset .26s linear,stroke .3s}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 28px "Bricolage Grotesque",sans-serif}
+.ring.hot .fg{stroke:var(--pink)}.ring.hot{animation:pulse .5s ease-in-out infinite alternate}.ring.hot b{color:var(--pink)}
+@keyframes pulse{to{transform:scale(1.1)}}
+.qq{font-size:28px;font-weight:700;margin:14px 0 20px;line-height:1.15}
+.tile{display:flex;align-items:center;gap:14px;text-align:left;background:var(--c);color:#120F2B;font-size:18px;padding:16px;border-radius:20px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 55%,#000);margin:12px 0}
+.tile .sh{width:36px;height:36px;border-radius:12px;background:rgba(0,0,0,.18);display:grid;place-items:center;font-size:17px;flex:none}
+.fresh .tile{animation:rise .5s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i)*90ms + .2s)}
+.tile.sel{transform:translateY(5px) scale(.98);box-shadow:0 1px 0 #000;outline:4px solid var(--paper)}
+.tile.dim{opacity:.3;box-shadow:none}.tile.ok{animation:glow 1s ease-in-out infinite alternate;outline:4px solid var(--paper)}
+.tile.bad{animation:shake .5s both;outline:4px solid #ff6b6b}.tile.ok .sh::after{content:"✓"}.tile.ok .sh{font-size:0}.tile.ok .sh::after{font-size:20px;font-weight:800}
+@keyframes glow{to{box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 34px var(--paper)}}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.meta{text-align:center;color:var(--mu);margin:16px 0}
+.verdict{text-align:center;margin:20px 0 6px}.verdict h2{font-size:40px;animation:pop .6s cubic-bezier(.3,1.7,.5,1) both}.verdict.yes h2{color:var(--mint)}.verdict.no h2{color:var(--pink)}
+.gain{display:block;font:800 34px "Bricolage Grotesque",sans-serif;color:var(--sun);margin-top:6px}
+.lb{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;margin:6px 0;background:rgba(255,255,255,.06)}
+.lb.me{background:rgba(255,201,60,.18);box-shadow:inset 0 0 0 2px var(--sun)}.lb .rk{font:800 18px "Bricolage Grotesque",sans-serif;width:22px;color:var(--mu)}
+.lb .nm{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .pts{font:800 21px "Bricolage Grotesque",sans-serif;font-variant-numeric:tabular-nums}
+.winner{text-align:center;padding:24px 0 6px}.winner .crown{display:block;font-size:46px;animation:bob 1.6s ease-in-out infinite}
+.winner .av{width:84px;height:84px;font-size:38px;margin:6px 0 10px;box-shadow:0 0 0 5px var(--sun),0 0 50px var(--sun)}
+.winner h1{font-size:44px;background:linear-gradient(90deg,var(--sun),var(--pink),var(--mint));-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* crazy layer */
+:root{--ink:#14082e;--plum2:#4a1d96;--paper:#fff8ec;--mu:#cbbcff;--pink:#ff3d9a;--sun:#ffd23f;--mint:#19f0b0;--blue:#3d7bff;--orange:#ff7a2f;--violet:#9b5cff}
+body{background:radial-gradient(120% 80% at 50% 0%,#3a1285 0%,var(--ink) 62%)}
+body::before{opacity:.7}body::after{opacity:.65;background:radial-gradient(circle,var(--mint),transparent 65%)}
+#app::before,#app::after{content:"";position:fixed;z-index:-1;width:55vmax;height:55vmax;border-radius:50%;filter:blur(60px);opacity:.5;animation:drift 30s ease-in-out infinite alternate-reverse}
+#app::before{background:radial-gradient(circle,var(--sun),transparent 65%);top:35vh;left:-32vmax}
+#app::after{background:radial-gradient(circle,var(--violet),transparent 65%);top:-20vmax;right:-30vmax;animation-delay:-8s}
+@keyframes rainbow{to{background-position:300% 0}}
+@keyframes rainbow2{to{background-position:0 0,300% 0}}
+@keyframes wob{0%,100%{rotate:-1.3deg;scale:1}50%{rotate:1.3deg;scale:1.03}}
+@keyframes jelly{0%{scale:1 1}30%{scale:1.25 .75}50%{scale:.85 1.2}70%{scale:1.1 .92}100%{scale:1 1}}
+@keyframes jig{25%{rotate:-1.6deg;translate:-4px 0}50%{rotate:1.6deg;translate:4px 0}75%{rotate:-.8deg;translate:-2px 0}}
+@keyframes idle{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -9px;rotate:-5deg}}
+.logo span{text-shadow:3px 5px 0 rgba(0,0,0,.35);animation:wave 2.4s cubic-bezier(.4,0,.2,1) both,idle 2.1s ease-in-out infinite;animation-delay:calc(var(--i)*90ms),calc(2.4s + var(--i)*140ms)}
+.logo span:nth-child(5n+1){color:var(--pink)}.logo span:nth-child(5n+2){color:var(--sun)}.logo span:nth-child(5n+3){color:var(--mint)}.logo span:nth-child(5n+4){color:var(--blue)}.logo span:nth-child(5n+5){color:var(--orange)}
+.panel{--pc:var(--violet);background:linear-gradient(145deg,color-mix(in srgb,var(--pc) 32%,transparent),rgba(255,255,255,.05));border:2px solid color-mix(in srgb,var(--pc) 75%,transparent)}
+#app>.panel:nth-child(4n+2){--pc:var(--pink)}#app>.panel:nth-child(4n+3){--pc:var(--mint)}#app>.panel:nth-child(4n+4){--pc:var(--blue)}#app>.panel:nth-child(4n+5){--pc:var(--orange)}
+button:not(.chip):not(.tile):not(.sec){background-image:linear-gradient(100deg,var(--pink),var(--orange),var(--sun),var(--mint),var(--blue),var(--violet),var(--pink));background-color:var(--pink);background-size:300% 100%;color:var(--ink);font:800 20px "Bricolage Grotesque",Figtree,sans-serif;border:3px solid var(--ink);border-radius:24px;padding:16px;box-shadow:0 0 0 3px #fff,6px 8px 0 3px var(--ink);animation:rainbow 5s linear infinite,wob 2.8s ease-in-out infinite}
+button:not(.chip):not(.tile):not(.sec):hover{animation:rainbow 1.2s linear infinite,jelly .6s}
+button:not(.chip):not(.tile):not(.sec):active{transform:translate(5px,6px) scale(.97);box-shadow:0 0 0 3px #fff,1px 2px 0 3px var(--ink)}
+button.sec{background:rgba(255,255,255,.08);color:var(--paper);border:3px dashed var(--mint);border-radius:24px;box-shadow:none;font:700 18px "Bricolage Grotesque",Figtree,sans-serif;animation:wob 3.4s ease-in-out infinite;animation-delay:-1s}
+button.sec:hover{animation:jelly .6s}
+.chip{--k:var(--pink);background:color-mix(in srgb,var(--k) 28%,transparent);border:3px solid var(--k);color:var(--paper);border-radius:99px;font-weight:800;box-shadow:none;animation:wob 3s ease-in-out infinite}
+.chip:nth-child(4n+2){--k:var(--sun);animation-delay:-.6s}.chip:nth-child(4n+3){--k:var(--mint);animation-delay:-1.2s}.chip:nth-child(4n+4){--k:var(--blue);animation-delay:-1.8s}
+.chip.on{background:var(--k);color:var(--ink);transform:none;animation:jelly .5s,wob 3s ease-in-out .5s infinite;box-shadow:0 0 22px var(--k)}
+input{--fill:#1d0c45;border:4px solid transparent;border-radius:24px;background-color:transparent;background-image:linear-gradient(var(--fill),var(--fill)),linear-gradient(90deg,var(--pink),var(--sun),var(--mint),var(--blue),var(--violet),var(--pink));background-origin:border-box;background-clip:padding-box,border-box;background-size:100% 100%,300% 100%;animation:rainbow2 4s linear infinite;color:var(--paper);font:700 19px Figtree,sans-serif;padding:16px 18px;transition:scale .25s cubic-bezier(.3,1.7,.5,1)}
+input:focus{--fill:#35177f;border-color:transparent;scale:1.04;box-shadow:0 0 0 4px rgba(255,255,255,.25),0 0 34px var(--pink)}
+input.jig{animation:rainbow2 4s linear infinite,jig .25s}
+.tile{font:800 19px Figtree,sans-serif;border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink)}
+.tile:not(:disabled):hover{animation:jelly .5s}.tile:not(:disabled):active{translate:0 5px;box-shadow:0 2px 0 var(--ink)}
+.tile.sel{box-shadow:0 2px 0 var(--ink)}
+.testbadge{background:var(--mint);color:var(--ink);font-weight:800;padding:4px 12px;border-radius:99px;animation:wob 2s ease-in-out infinite}
+.top{flex-wrap:wrap}
+/* v3: tiszta, egyértelmű gombok */
+button:not(.chip):not(.tile):not(.sec){animation:rainbow 9s linear infinite;border-radius:34px 14px 30px 16px / 18px 30px 16px 32px;rotate:-.8deg}
+button:not(.chip):not(.tile):not(.sec):hover{animation:rainbow 2s linear infinite,jelly .55s}
+button.sec{animation:none;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px 32px 18px 30px / 30px 16px 32px 18px;rotate:.7deg;box-shadow:0 0 0 3px var(--mint),6px 8px 0 3px var(--ink);font:800 19px "Bricolage Grotesque",Figtree,sans-serif}
+button.sec[data-a="test"]{background:var(--mint)}button.sec[data-a="back"]{background:var(--sun);box-shadow:0 0 0 3px #fff,6px 8px 0 3px var(--ink)}
+button.sec:hover{animation:jelly .55s}button.sec:active{transform:translate(5px,6px) scale(.97);box-shadow:0 0 0 3px var(--mint),1px 2px 0 3px var(--ink)}
+.chip{animation:none;background:#2a1060;color:var(--paper);border:3px solid var(--k);border-radius:22px 12px 20px 12px / 12px 20px 12px 22px;box-shadow:0 5px 0 var(--k);font-weight:800}
+.chip.on{background:var(--k);color:var(--ink);translate:0 4px;box-shadow:0 1px 0 var(--ink);animation:jelly .45s}
+.chip.on::before{content:"✓ "}
+.chips.col{flex-direction:column;flex-wrap:nowrap;gap:12px}
+.chips.col .chip{width:100%;flex:none;text-align:left;font-size:18px;padding:14px 18px;overflow-wrap:anywhere}
+/* v4: még bolondosabb gombok */
+button:not(.chip):not(.tile),button.sec{position:relative;padding:18px 24px}
+button:not(.chip):not(.tile):not(.sec),button.sec{border-radius:48px 12px 42px 14px / 20px 42px 14px 46px;rotate:-1.6deg}
+button:not(.chip):not(.tile):not(.sec):nth-of-type(2n),button.sec:nth-of-type(2n){border-radius:14px 46px 16px 42px / 42px 14px 46px 18px;rotate:1.4deg}
+button:not(.chip):not(.tile)::before,button:not(.chip):not(.tile)::after{position:absolute;pointer-events:none;filter:drop-shadow(2px 2px 0 var(--ink));line-height:1}
+button:not(.chip):not(.tile)::before{content:"★";left:-12px;top:-15px;font-size:28px;color:var(--sun);rotate:-18deg}
+button:not(.chip):not(.tile)::after{content:"✦";right:-9px;bottom:-13px;font-size:26px;color:var(--mint);rotate:15deg}
+button.sec::before{color:var(--pink)}button.sec::after{color:var(--blue)}
+/* v5: őrült formák */
+html button:not(.chip):not(.tile):not(.sec):nth-of-type(3n+1){border-radius:58px 8px 58px 8px;rotate:-2.2deg}
+html button:not(.chip):not(.tile):not(.sec):nth-of-type(3n+2){border-radius:8px 58px 8px 58px;rotate:2deg}
+html button:not(.chip):not(.tile):not(.sec):nth-of-type(3n){border-radius:60px 60px 60px 6px;rotate:-1deg}
+html button.sec:nth-of-type(odd){border-radius:62% 38% 54% 46% / 60% 52% 48% 40%;rotate:1.6deg;padding:20px 32px}
+html button.sec:nth-of-type(even){border-radius:6px 60px 60px 60px;rotate:-1.8deg}
+html button:not(.chip):not(.tile)::before{font-size:32px;left:-14px;top:-18px}
+html button:not(.chip):not(.tile)::after{font-size:30px;right:-10px;bottom:-16px}
+html .chip:nth-child(odd){border-radius:44px 8px 44px 8px}
+html .chip:nth-child(even){border-radius:8px 44px 8px 44px}
+.expl{background:rgba(255,255,255,.1);border-left:5px solid var(--sun);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:16px}
+/* v6: girbegurba, kézzel rajzolt szélű gombok */
+html body button:not(.chip):not(.tile):not(.sec):nth-of-type(n),html body button.sec:nth-of-type(n){border-radius:24px 36px 22px 40px / 36px 22px 40px 24px;padding:18px 26px}
+html body button:not(.chip):not(.tile):not(.sec):nth-of-type(3n+1),html body button.sec:nth-of-type(3n+1){filter:url(#wob1);rotate:-1deg}
+html body button:not(.chip):not(.tile):not(.sec):nth-of-type(3n+2),html body button.sec:nth-of-type(3n+2){filter:url(#wob2);rotate:1deg}
+html body button:not(.chip):not(.tile):not(.sec):nth-of-type(3n),html body button.sec:nth-of-type(3n){filter:url(#wob3);rotate:-.6deg}
+html body .chip:nth-child(n){border-radius:20px 28px 18px 30px / 28px 18px 30px 20px;filter:url(#wob2)}
+html body .chip:nth-child(2n){filter:url(#wob3)}
+html body .tile{border-radius:22px 30px 20px 32px / 30px 20px 32px 22px;filter:url(#wob1)}
+html body .tile:nth-of-type(2n){filter:url(#wob3)}
+/* profilkép */
+.merow{display:flex;gap:16px;align-items:center}.merow input{min-width:0;flex:1}
+.avbtn{position:relative;width:80px;height:80px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 34px "Bricolage Grotesque",sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--sun),var(--pink));border:4px solid var(--paper);box-shadow:0 0 0 3px var(--ink),4px 6px 0 3px var(--ink);cursor:pointer;-webkit-user-select:none;user-select:none}
+.avbtn img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avbtn::after{content:"📷";position:absolute;right:-10px;bottom:-8px;font-size:18px;background:var(--mint);border:3px solid var(--ink);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(10,4,30,.7);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.sheet{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#1d0c45;border:3px solid var(--sun);border-bottom:0;border-radius:30px 30px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));animation:rise .35s cubic-bezier(.2,.9,.2,1) both}
+.pv{width:132px;height:132px;margin:14px auto;border-radius:50%;display:grid;place-items:center;font:800 56px "Bricolage Grotesque",sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--sun),var(--pink),var(--blue));border:5px solid var(--paper);box-shadow:0 0 0 4px var(--ink),0 0 40px var(--pink)}
+.pv img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0 14px}
+.emo{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.1);cursor:pointer;border:3px solid transparent}.emo:active{scale:.9}
+.emo.on{border-color:var(--sun);background:rgba(255,210,63,.25)}
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="wob1" x="-15%" y="-40%" width="130%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wob2" x="-15%" y="-40%" width="130%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.012" numOctaves="1" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wob3" x="-15%" y="-40%" width="130%" height="180%"><feTurbulence type="fractalNoise" baseFrequency="0.01 0.025" numOctaves="1" seed="15" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
+
+<div id="app"></div>
+<script>
+const $app=document.getElementById('app');
+let TEST=false,realDb=null,ready=false,botRound=0,botTopic=0,gameSeen=false;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,sample=null,ME,code=null,G=null,P=[],A=[],T={},unsubs=[],sig='',qStart=0,qKey='',timer=null,genning=0,revealed=0,secret=null,used=[],home={rounds:5,time:20},err='',busy=false;
+const mem={};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
+try{ME=JSON.parse(ls.get('qz_me'))}catch(e){}
+if(!ME||!ME.id){ME={id:Math.random().toString(36).slice(2,10),name:''};ls.set('qz_me',JSON.stringify(ME))}
+const TOPICS=['Filmek','Földrajz','Állatok','Magyar történelem','Zene','Tudomány','Étel és ital','Sport','Világtörténelem','Irodalom','Űrkutatás','Technika','Mesék és mondák','Mitológia','Autók','Nyelvek'];
+let tcKey='',tcList=[];
+function topicChoices(){const k=code+':'+G.round;if(tcKey!==k){tcKey=k;tcList=[...TOPICS].sort(()=>Math.random()-.5).slice(0,4)}return tcList}
+const gdoc=()=>db.doc('games/'+code);
+const isHost=()=>G&&G.hostId===ME.id;
+const myAns=()=>A.find(a=>a.id===ME.id&&a.round===G.round);
+
+(async()=>{
+  const t=setTimeout(()=>{if(!db){ready=true;err='Nem érhető el a közös adatbázis. Nyisd meg bejelentkezve a Claude-ban.';render()}},10000);
+  try{db=await claude.use('db');sample=await claude.use('sample')}catch(e){}
+  clearTimeout(t);
+  if(db)err='';ready=true;
+  render();
+  const saved=ls.get('qz_code');if(db&&saved){const s=await db.doc('games/'+saved).get().catch(()=>null);if(s&&s.exists&&s.data().phase!=='final')enter(saved)}
+})();
+
+function pickCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+async function create(){
+  if(!db){err='Nincs kapcsolat a szerverrel. Próbáld a tesztüzemet.';return render()}
+  const name=document.getElementById('nm').value.trim();if(!name){err='Add meg a neved.';return render()}
+  ME.name=name;ls.set('qz_me',JSON.stringify(ME));
+  let c=pickCode();
+  try{
+    for(let i=0;i<5;i++){const s=await db.doc('games/'+c).get();if(!s.exists)break;c=pickCode()}
+    await db.doc('games/'+c).set({hostId:ME.id,total:home.rounds,timeLimit:home.time,phase:'lobby',round:0,order:[],scores:{},gains:{},correct:-1,created:Date.now()});
+    await db.doc(`games/${c}/players/${ME.id}`).set({name,joined:Date.now(),photo:ME.photo||''});
+    err='';enter(c);
+  }catch(e){err='Nem sikerült létrehozni a játékot.';render()}
+}
+async function join(){
+  if(!db){err='Nincs kapcsolat a szerverrel. Próbáld a tesztüzemet.';return render()}
+  const name=document.getElementById('nm').value.trim(),c=document.getElementById('cd').value.trim().toUpperCase();
+  if(!name||c.length!==4){err='Add meg a neved és a 4 betűs kódot.';return render()}
+  ME.name=name;ls.set('qz_me',JSON.stringify(ME));
+  try{
+    const s=await db.doc('games/'+c).get();
+    if(!s.exists){err='Nincs ilyen játék.';return render()}
+    const ps=await db.collection(`games/${c}/players`).get();
+    const known=ps.docs.some(d=>d.id===ME.id);
+    if(s.data().phase!=='lobby'&&!known){err='Ez a játék már elindult.';return render()}
+    await db.doc(`games/${c}/players/${ME.id}`).set({name,joined:Date.now(),photo:ME.photo||''});
+    err='';enter(c);
+  }catch(e){err='Nem sikerült csatlakozni.';render()}
+}
+function enter(c){
+  code=c;gameSeen=false;ls.set('qz_code',c);
+  try{secret=JSON.parse(ls.get('qz_secret_'+c))}catch(e){}
+  const on=(q,f)=>unsubs.push(q.onSnapshot(f,e=>{err='Kapcsolati hiba.';render()}));
+  on(db.doc('games/'+c),s=>{G=s.exists?s.data():null;if(G)gameSeen=true;after()});
+  on(db.collection(`games/${c}/players`),s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.joined-b.joined);after()});
+  on(db.collection(`games/${c}/answers`),s=>{A=s.docs.map(d=>d.data());after()});
+  on(db.collection(`games/${c}/topics`),s=>{T={};s.docs.forEach(d=>T[d.id]=d.data());after()});
+}
+function leave(){gameSeen=false;if(TEST){TEST=false;db=realDb}botRound=0;botTopic=0;unsubs.forEach(u=>u());unsubs=[];ls.set('qz_code','');code=null;G=null;P=[];A=[];T={};sig='';clearTimeout(timer);timer=null;genning=0;revealed=0;render()}
+function after(){if(code&&!G&&gameSeen){leave();err='A host megszüntette a játékot.';render();return}hostTick();botTick();render()}
+
+// ---- host logic ----
+function hostTick(){
+  if(!G||!isHost())return;
+  if(G.phase==='topic'&&T[G.round]&&genning!==G.round){genning=G.round;generate(T[G.round].text)}
+  if(G.phase==='question'){
+    if(!timer&&revealed!==G.round){timer=setTimeout(()=>{timer=null;reveal()},(G.timeLimit+3)*1000)}
+    if(P.length&&A.filter(a=>a.round===G.round).length>=P.length)reveal();
+  }
+}
+const ANGLES=['egy konkrét híres személyre','egy évszámra vagy időpontra','egy helyre vagy országra','egy okra vagy magyarázatra','egy számra vagy mennyiségre','egy kevésbé ismert érdekességre','egy fogalom jelentésére','egy tárgyra vagy találmányra','egy névre vagy elnevezésre','egy összehasonlításra'];
+const histList=()=>{try{return JSON.parse(ls.get('qz_hist')||'[]')}catch(e){return[]}};
+const rememberQ=q=>{try{ls.set('qz_hist',JSON.stringify(histList().concat(q).slice(-200)))}catch(e){}};
+async function makeQuestion(topic,d,seed,usedList){
+  if(!sample)throw new Error('no generator');
+  const hist=histList().concat(usedList).slice(-60);
+  const angle=ANGLES[Math.floor(Math.random()*ANGLES.length)];
+  const g=await sample.json(`Kvízmester vagy. Találj ki EGY ÚJ magyar nyelvű kvízkérdést a(z) "${topic}" témában, ${angle} kérdezve rá. Nehézség: ${d}. Szabályok: csak általánosan ismert, ellenőrizhető, időtől független tényre kérdezz (ne változó adatra, ne véleményre); pontosan egy válasz legyen helyes, a 3 rossz válasz hihető, de egyértelműen hibás; a válaszok rövidek (max. 6 szó). Ezeket már feltettük, ne ismételd és ne kérdezz rájuk hasonlóan: ${hist.join(' | ')||'(még nincs)'}. Véletlen mag: ${seed}. Csak JSON-t adj: {"question":"...","options":["a","b","c","d"],"correctIndex":0,"explanation":"egy rövid mondat a helyes válasz hátteréről"}`,{cache:false,modelTier:'quick'});
+  if(!g||typeof g.question!=='string'||!Array.isArray(g.options)||g.options.length!==4||new Set(g.options.map(o=>String(o).trim().toLowerCase())).size!==4||!Number.isInteger(g.correctIndex)||g.correctIndex<0||g.correctIndex>3)throw new Error('bad');
+  const perm=[0,1,2,3].sort(()=>Math.random()-.5);
+  const v=await sample.json(`Ellenőrző vagy. Oldd meg önállóan, tényszerűen, a saját tudásod alapján ezt a kvízkérdést. Kérdés: ${g.question}\nVálaszlehetőségek:\n${perm.map((p,i)=>`${i}) ${g.options[p]}`).join('\n')}\nAdd meg, melyik az egyetlen helyes válasz. Ha több is helyes lehet, vagy egyik sem biztosan helyes, vagy nem vagy biztos benne, jelezd. Csak JSON-t adj: {"correctIndex":0,"exactlyOneCorrect":true,"confident":true}`,{cache:false});
+  if(!v||perm[v.correctIndex]!==g.correctIndex||v.exactlyOneCorrect!==true||v.confident!==true)throw new Error('verify');
+  return g;
+}
+async function generate(topic){
+  const r0=G.round;
+  try{
+    await gdoc().update({phase:'generating',err:''});
+    const seed=Math.floor(Math.random()*1000);
+    const d=['könnyű','közepes','közepes','nehezebb'][seed%4];
+    let r;
+    for(let i=0;i<3&&!r;i++){try{r=await makeQuestion(topic,d,seed+i,used)}catch(e){console.error(e)}}
+    if(!r)throw new Error('bad');
+    used.push(r.question);rememberQ(r.question);
+    const ans=r.options[r.correctIndex];
+    const opts=r.options.map(o=>String(o));
+    for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+    secret={round:r0,correct:opts.indexOf(String(ans)),expl:String(r.explanation||'').slice(0,300)};
+    ls.set('qz_secret_'+code,JSON.stringify(secret));
+    await gdoc().update({phase:'question',qid:r0,q:String(r.question),options:opts,correct:-1,topic});
+  }catch(e){
+    genning=0;
+    await gdoc().update({phase:'topic',err:'A kérdés készítése nem sikerült, válassz újra témát.'}).catch(()=>{});
+    await db.doc(`games/${code}/topics/${r0}`).delete().catch(()=>{});
+  }
+}
+async function reveal(){
+  if(!G||G.phase!=='question'||revealed===G.round)return;
+  revealed=G.round;clearTimeout(timer);timer=null;
+  const cor=secret&&secret.round===G.round?secret.correct:-1;
+  const scores={...G.scores},gains={};
+  P.forEach(p=>{
+    const a=A.find(x=>x.id===p.id&&x.round===G.round);
+    const g=a&&a.choice===cor?Math.round(1000*(0.5+0.5*Math.max(0,1-a.secs/G.timeLimit))):0;
+    gains[p.id]=g;scores[p.id]=(scores[p.id]||0)+g;
+  });
+  await gdoc().update({phase:'reveal',correct:cor,scores,gains,expl:(secret&&secret.round===G.round?secret.expl:'')||''});
+}
+async function back(){
+  const c=code,d=db,host=isHost();
+  unsubs.forEach(u=>u());unsubs=[];
+  try{
+    if(host){
+      await d.doc('games/'+c).delete();
+      for(const col of ['players','answers','topics']){const q=await d.collection(`games/${c}/${col}`).get();q.docs.forEach(x=>d.doc(`games/${c}/${col}/${x.id}`).delete().catch(()=>{}))}
+    }else await d.doc(`games/${c}/players/${ME.id}`).delete();
+  }catch(e){}
+  leave();
+}
+async function startGame(){
+  const order=P.map(p=>p.id).sort(()=>Math.random()-.5);
+  await gdoc().update({phase:'topic',round:1,order});
+}
+async function nextRound(){
+  if(G.round>=G.total)await gdoc().update({phase:'final'});
+  else await gdoc().update({phase:'topic',round:G.round+1,err:''});
+}
+async function sendTopic(txt){
+  txt=(txt||'').trim();if(!txt)return;
+  await db.doc(`games/${code}/topics/${G.round}`).set({text:txt.slice(0,60),by:ME.id});
+}
+async function answer(i){
+  if(myAns()||elapsed()>=G.timeLimit)return;
+  const secs=Math.min(G.timeLimit,elapsed());
+  await db.doc(`games/${code}/answers/${G.round}_${ME.id}`).set({round:G.round,id:ME.id,choice:i,secs});
+}
+const elapsed=()=>(Date.now()-qStart)/1000;
+
+// ---- rendering ----
+const COL=['#FF4F81','#FFC93C','#2EE6A6','#4C6FFF'],SH=['▲','●','■','◆'];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const hue=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
+const av=p=>`<span class="av" style="--h:${hue(p.id)}">${okPhoto(p.photo)?`<img src="${p.photo}" alt="">`:esc((p.name||'?').trim().charAt(0).toUpperCase())}</span>`;
+let seen=new Set(),scr='',homeDone=false;
+const oldScore=id=>(G.scores[id]||0)-((G.phase==='reveal'&&G.gains&&G.gains[id])||0);
+function count(el,a,b,ms=800,pre=''){if(RM||a===b){el.textContent=pre+b;return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);el.textContent=pre+Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
+function rowsHTML(nw){
+  const f=id=>nw?(G.scores[id]||0):oldScore(id);
+  return [...P].sort((a,b)=>f(b.id)-f(a.id)).map((p,i)=>{const o=G.phase==='final'?0:oldScore(p.id);return `<div class="lb ${p.id===ME.id?'me':''}" data-id="${esc(p.id)}"><span class="rk">${i+1}</span>${av(p)}<span class="nm">${esc(p.name)}</span><span class="pts" data-o="${o}" data-v="${G.scores[p.id]||0}">${o}</span></div>`}).join('');
+}
+function flipBoard(){
+  const box=document.getElementById('lb');if(!box||!G||G.phase!=='reveal')return;
+  const first={};box.querySelectorAll('.lb').forEach(r=>first[r.dataset.id]=r.getBoundingClientRect().top);
+  box.innerHTML=rowsHTML(true);
+  box.querySelectorAll('.lb').forEach(r=>{
+    const d=first[r.dataset.id]-r.getBoundingClientRect().top;
+    if(d&&!RM)r.animate([{transform:`translateY(${d}px)`,zIndex:2},{transform:'none',zIndex:2}],{duration:800,easing:'cubic-bezier(.2,.9,.2,1)'});
+    const p=r.querySelector('.pts');count(p,+p.dataset.o,+p.dataset.v,900);
+  });
+}
+function confetti(N=150){
+  if(RM)return;const c=document.createElement('canvas');c.className='conf';document.body.appendChild(c);
+  const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+  const ps=Array.from({length:N},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:6+Math.random()*8,r:Math.random()*6,c:COL[Math.floor(Math.random()*4)]}));
+  let n=0;(function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++n<240)requestAnimationFrame(f);else c.remove()})();
+}
+const logo=()=>`<div class="hero"><h1 class="logo">${[...'Villám'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}<br>${[...'kvíz'].map((c,i)=>`<span style="--i:${i+6}">${c}</span>`).join('')}</h1><p class="sub">Egy kód, mindenki a saját telefonján.</p></div>`;
+function render(){
+  if(!ready){$app.className='';$app.innerHTML=logo()+`<div class="panel c">${err?`<p class="err">${esc(err)}</p>`:'<div class="spin"></div><p class="mu">Kapcsolódás…</p>'}</div>`;return}
+  if(!code||!G){
+    if(document.getElementById('nm')&&sig==='home'){const e=document.getElementById('er');if(e)e.textContent=err;return}
+    sig='home';$app.className=(scr!==''||!homeDone)?'fresh':'';scr='';homeDone=true;
+    $app.innerHTML=logo()+`<div class="panel in" style="--i:5"><div class="merow"><div class="avbtn" id="myav" data-a="avatar" role="button" tabindex="0" aria-label="Profilkép">${myAvHTML()}</div><input id="nm" placeholder="A neved" maxlength="20" autocomplete="off" value="${esc(ME.name)}"></div><p class="err" id="er">${esc(err)}</p></div>
+    <div class="panel in" style="--i:6"><h3>Új játék</h3><p class="mu" style="margin:0">Körök száma</p><div class="chips">${[3,5,8,10].map(n=>`<button class="chip ${home.rounds===n?'on':''}" data-a="r" data-v="${n}">${n}</button>`).join('')}</div>
+    <p class="mu" style="margin:0">Idő egy kérdésre (mp)</p><div class="chips">${[15,20,30,45].map(n=>`<button class="chip ${home.time===n?'on':''}" data-a="t" data-v="${n}">${n}</button>`).join('')}</div>
+    <button data-a="create">Játék létrehozása</button><button class="sec" data-a="test">🧪 Tesztüzem: egyedül próbálom</button></div>
+    <div class="panel in" style="--i:7"><h3>Van kódod?</h3><input id="cd" placeholder="ABCD" maxlength="4" autocomplete="off" style="text-transform:uppercase;letter-spacing:8px;text-align:center;font-weight:800"><button class="sec" data-a="join">Belépés</button></div>`;
+    return;
+  }
+  const mine=myAns(),host=isHost();
+  const k=G.phase+'|'+G.round+'|'+G.qid;
+  if(G.phase==='question'&&qKey!==k){qKey=k;qStart=Date.now()}
+  const s=[G.phase,G.round,P.length,mine?mine.choice:'-',A.filter(a=>a.round===G.round).length,JSON.stringify(G.scores),Object.keys(T).length,G.err||'',err].join('|');
+  if(s===sig)return;sig=s;
+  const sk=G.phase+'|'+G.round,fresh=sk!==scr;scr=sk;$app.className=fresh?'fresh':'';
+  let h=`<header class="top"><span class="codepill">${esc(code)}</span>${TEST?'<span class="testbadge">TESZT</span>':''}${G.round?`<span class="dots" title="${G.round}/${G.total}. kör">${Array.from({length:G.total},(_,i)=>`<i class="${i+1<G.round||(i+1===G.round&&(G.phase==='reveal'||G.phase==='final'))?'done':i+1===G.round?'cur':''}"></i>`).join('')}</span>`:''}</header>`;
+  if(err)h+=`<p class="err">${esc(err)}</p>`;
+  if(G.phase==='lobby'){
+    h+=`<div class="panel in" style="--i:0"><p class="mu c" style="margin:4px 0 0">Ezt a kódot írják be a többiek</p><div class="codes">${[...code].map((ch,i)=>`<b style="--i:${i}">${esc(ch)}</b>`).join('')}</div><p class="c mu" style="margin:0">${G.total} kör, ${G.timeLimit} mp / kérdés</p></div>
+    <div class="panel in" style="--i:1"><h3>Játékosok <span class="count">${P.length}</span></h3><div class="crew">${P.map(p=>`<div class="who ${seen.has(p.id)?'':'pop'}">${av(p)}<span>${esc(p.name)}</span>${p.id===G.hostId?'<em>host</em>':''}</div>`).join('')}</div></div>`;
+    h+=host?`<button class="in" style="--i:2" data-a="start">Indítás</button>`:`<p class="c mu">Várakozás a host indítására…</p>`;
+    h+=`<button class="sec in" style="--i:3" data-a="back">← Vissza${host?' (a játék törlődik)':''}</button>`;
+  }else if(G.phase==='topic'){
+    const picker=G.order[(G.round-1)%G.order.length],pn=(P.find(p=>p.id===picker)||{}).name||'valaki';
+    if(picker===ME.id){
+      h+=`<div class="panel in" style="--i:0"><h2>Te jössz! Miről legyen a kérdés?</h2><input id="tp" placeholder="Írj be egy témát…" maxlength="60" autocomplete="off"><button data-a="topic">Küldés</button><p class="mu" style="margin:14px 0 8px">Vagy válassz egyet:</p><div class="chips col">${topicChoices().map(t=>`<button class="chip" data-a="topic2" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+    }else h+=`<div class="wait in"><div class="dots3"><i></i><i></i><i></i></div><h2>${esc(pn)} témát választ</h2></div>`;
+    if(G.err)h+=`<p class="err c">${esc(G.err)}</p>`;
+    if(host&&picker!==ME.id)h+=`<button class="sec" data-a="rand">Véletlen téma, ha elakad</button>`;
+  }else if(G.phase==='generating'){
+    h+=`<div class="wait in"><div class="orb"></div><h2>Készül a kérdés</h2><p class="mu">Téma: ${esc((T[G.round]||{}).text||'')}</p></div>`;
+  }else if(G.phase==='question'){
+    const got=A.filter(a=>a.round===G.round).length;
+    h+=`<div class="qtop"><span class="topic">${esc(G.topic)}</span><div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle id="rg" class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="sec"></b></div></div><h2 class="qq in">${esc(G.q)}</h2>`;
+    h+=G.options.map((o,i)=>`<button class="tile ${mine?(mine.choice===i?'sel':'dim'):''}" style="--c:${COL[i]};--i:${i}" data-a="ans" data-v="${i}" ${mine?'disabled':''}><span class="sh">${SH[i]}</span><span>${esc(o)}</span></button>`).join('');
+    h+=`<p class="meta">${mine?'Válaszod beküldve. ':''}${got}/${P.length} játékos válaszolt</p>`;
+  }else if(G.phase==='reveal'){
+    const ok=mine&&mine.choice===G.correct,g=(G.gains&&G.gains[ME.id])||0;
+    h+=`<h2 class="qq" style="font-size:22px;margin:14px 0">${esc(G.q)}</h2>`;
+    h+=G.options.map((o,i)=>`<button class="tile ${i===G.correct?'ok':(mine&&mine.choice===i?'bad':'dim')}" style="--c:${COL[i]}" disabled><span class="sh">${SH[i]}</span><span>${esc(o)}</span></button>`).join('');
+    h+=`<div class="verdict ${ok?'yes':'no'}"><h2>${mine?(ok?'Helyes!':'Nem talált'):'Lejárt az idő'}</h2>${ok?`<span class="gain" data-g="${g}">+0</span>`:''}</div>`;
+    h+=G.expl?`<p class="expl">💡 ${esc(G.expl)}</p>`:'';
+    h+=`<div class="panel"><h3>Állás</h3><div id="lb">${rowsHTML(false)}</div></div>`;
+    h+=host?`<button data-a="next">${G.round>=G.total?'Végeredmény':'Következő kör'}</button>`:`<p class="c mu">Várakozás a hostra…</p>`;
+  }else if(G.phase==='final'){
+    const top=[...P].sort((a,b)=>(G.scores[b.id]||0)-(G.scores[a.id]||0))[0];
+    h+=`<div class="winner in"><span class="crown">👑</span>${top?av(top):''}<h1>${top?esc(top.name):''}</h1><p class="mu">nyerte a játékot</p></div><div class="panel in" style="--i:2"><div id="lb">${rowsHTML(true)}</div></div><button class="in" style="--i:3" data-a="leave">Új játék</button>`;
+  }
+  $app.innerHTML=h;
+  if(G.phase==='reveal'){if(fresh&&$app.querySelector('.verdict.yes'))confetti(80);const e=$app.querySelector('.gain');if(e)count(e,0,+e.dataset.g,900,'+');setTimeout(flipBoard,1300)}
+  if(G.phase==='final'){$app.querySelectorAll('.pts').forEach(p=>count(p,0,+p.dataset.v,1400));if(fresh)confetti()}
+  seen=new Set(P.map(p=>p.id));
+}
+setInterval(()=>{
+  if(!G||G.phase!=='question')return;
+  const rg=document.getElementById('rg'),t=document.getElementById('sec');if(!rg)return;
+  const left=Math.max(0,G.timeLimit-elapsed());
+  rg.style.strokeDashoffset=276.5*(1-left/G.timeLimit);t.textContent=Math.ceil(left);
+  document.getElementById('ring').classList.toggle('hot',left<=5&&left>0);
+  if(left<=0&&!myAns())document.querySelectorAll('.tile').forEach(x=>x.disabled=true);
+},250);
+
+
+// ---- tesztüzem ----
+function makeMem(){
+  const data=new Map(),subs=[];
+  const par=p=>p.slice(0,p.lastIndexOf('/'));
+  const sd=p=>({id:p.split('/').pop(),exists:data.has(p),data:()=>structuredClone(data.get(p))});
+  const cd=c=>[...data.keys()].filter(k=>par(k)===c).map(sd);
+  const notify=p=>subs.forEach(x=>{if(x.m(p))setTimeout(x.run,0)});
+  const sub=(m,run)=>{const x={m,run};subs.push(x);setTimeout(run,0);return()=>{const i=subs.indexOf(x);if(i>=0)subs.splice(i,1)}};
+  return{
+    doc:p=>({get:async()=>sd(p),set:async d=>{data.set(p,structuredClone(d));notify(p)},update:async d=>{data.set(p,{...(data.get(p)||{}),...structuredClone(d)});notify(p)},delete:async()=>{data.delete(p);notify(p)},onSnapshot:n=>sub(x=>x===p,()=>n(sd(p)))}),
+    collection:c=>({get:async()=>({docs:cd(c)}),onSnapshot:n=>sub(x=>par(x)===c,()=>n({docs:cd(c)}))})
+  };
+}
+async function startTest(){
+  const n=document.getElementById('nm');ME.name=(n&&n.value.trim())||'Te';ls.set('qz_me',JSON.stringify(ME));
+  if(!TEST)realDb=db;
+  TEST=true;db=makeMem();botRound=0;botTopic=0;genning=0;revealed=0;used=[];
+  await db.doc('games/TEST').set({hostId:ME.id,total:home.rounds,timeLimit:home.time,phase:'lobby',round:0,order:[],scores:{},gains:{},correct:-1,created:Date.now()});
+  const bots=['Robi','Panni','Gergő'];
+  await db.doc(`games/TEST/players/${ME.id}`).set({name:ME.name,joined:1,photo:ME.photo||''});
+  for(let i=0;i<3;i++)await db.doc(`games/TEST/players/bot_${i}`).set({name:bots[i],joined:2+i});
+  err='';enter('TEST');ls.set('qz_code','');
+}
+function botTick(){
+  if(!TEST||!G)return;
+  if(G.phase==='topic'){
+    const pk=G.order[(G.round-1)%G.order.length],r=G.round;
+    if(pk.startsWith('bot_')&&botTopic!==r&&!T[r]){botTopic=r;setTimeout(()=>{if(TEST&&G&&G.round===r&&G.phase==='topic')db.doc(`games/TEST/topics/${r}`).set({text:TOPICS[Math.floor(Math.random()*TOPICS.length)],by:pk})},1800)}
+  }
+  if(G.phase==='question'&&botRound!==G.round){
+    botRound=G.round;const r=G.round,lim=G.timeLimit;
+    P.filter(p=>p.id.startsWith('bot_')).forEach(p=>{
+      const ms=(1.5+Math.random()*Math.min(lim-4,12))*1000;
+      setTimeout(()=>{
+        if(!TEST||!G||G.round!==r||G.phase!=='question')return;
+        const cor=secret?secret.correct:0,c=Math.random()<.6?cor:[0,1,2,3].filter(x=>x!==cor)[Math.floor(Math.random()*3)];
+        db.doc(`games/TEST/answers/${r}_${p.id}`).set({round:r,id:p.id,choice:c,secs:ms/1000});
+      },ms);
+    });
+  }
+}
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='INPUT'){t.classList.remove('jig');void t.offsetWidth;t.classList.add('jig')}});
+// ---- profilkép ----
+const okPhoto=u=>typeof u==='string'&&u.length<60000&&/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(u);
+const myAvHTML=()=>ME.photo&&okPhoto(ME.photo)?`<img src="${ME.photo}" alt="">`:esc((ME.name||'').trim().charAt(0).toUpperCase()||'🙂');
+function saveMe(){ls.set('qz_me',JSON.stringify(ME))}
+async function fromFile(file){
+  const url=URL.createObjectURL(file),img=new Image();
+  await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=url});
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const w=img.naturalWidth,h=img.naturalHeight,s=Math.min(w,h);
+  c.getContext('2d').drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,128,128);
+  URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.72);
+}
+function fromEmoji(e){
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,128,128),h=Math.floor(Math.random()*360);
+  g.addColorStop(0,`hsl(${h} 90% 62%)`);g.addColorStop(1,`hsl(${(h+70)%360} 90% 58%)`);
+  x.fillStyle=g;x.fillRect(0,0,128,128);x.font='78px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,70);
+  return c.toDataURL('image/jpeg',.8);
+}
+function openAvatar(){
+  let pend=ME.photo||'',sel='';
+  const m=document.createElement('div');m.className='modal';
+  const EM=['🦄','🐸','🦊','🐼','🐙','🦖','🐵','🦁','🐧','🐝','🦋','🐲'];
+  m.innerHTML=`<div class="sheet"><h2 class="c">Profilkép</h2><div class="pv" id="pv"></div>
+  <button data-m="shot">📸 Szelfit készítek</button><button class="sec" data-m="gal">🖼️ Kép a telefonról</button>
+  <p class="mu c" style="margin:16px 0 4px">vagy válassz egy figurát</p><div class="emojis">${EM.map(e=>`<div class="emo" role="button" tabindex="0" data-e="${e}">${e}</div>`).join('')}</div>
+  <button data-m="save">Mentés</button><button class="sec" data-m="cancel">Mégse</button>
+  <input type="file" accept="image/*" capture="user" hidden id="f1"><input type="file" accept="image/*" hidden id="f2"><p class="err c" id="pe"></p></div>`;
+  document.body.appendChild(m);
+  const pv=m.querySelector('#pv'),show=()=>{pv.innerHTML=pend&&okPhoto(pend)?`<img src="${pend}" alt="">`:esc((ME.name||'').trim().charAt(0).toUpperCase()||'🙂')};show();
+  const load=async f=>{if(!f)return;try{pend=await fromFile(f);sel='';m.querySelectorAll('.emo').forEach(x=>x.classList.remove('on'));show()}catch(e){m.querySelector('#pe').textContent='Nem sikerült beolvasni a képet.'}};
+  m.querySelector('#f1').onchange=e=>load(e.target.files[0]);
+  m.querySelector('#f2').onchange=e=>load(e.target.files[0]);
+  m.addEventListener('click',e=>{
+    const em=e.target.closest('.emo');
+    if(em){m.querySelectorAll('.emo').forEach(x=>x.classList.toggle('on',x===em));pend=fromEmoji(em.dataset.e);show();return}
+    const b=e.target.closest('[data-m]');
+    if(e.target===m){m.remove();return}
+    if(!b)return;
+    const a=b.dataset.m;
+    if(a==='shot')m.querySelector('#f1').click();
+    else if(a==='gal')m.querySelector('#f2').click();
+    else if(a==='cancel')m.remove();
+    else if(a==='save'){ME.photo=pend;saveMe();const el=document.getElementById('myav');if(el)el.innerHTML=myAvHTML();m.remove()}
+  });
+}
+$app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  const a=b.dataset.a,v=b.dataset.v;
+  if(a==='r'||a==='t'){if(a==='r')home.rounds=+v;else home.time=+v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))}
+  else if(a==='create')create();
+  else if(a==='avatar')openAvatar();
+  else if(a==='back')back();
+  else if(a==='test')startTest();
+  else if(a==='join')join();
+  else if(a==='start')startGame();
+  else if(a==='topic')sendTopic(document.getElementById('tp').value);
+  else if(a==='topic2')sendTopic(v);
+  else if(a==='rand')sendTopic(TOPICS[Math.floor(Math.random()*TOPICS.length)]);
+  else if(a==='ans')answer(+v);
+  else if(a==='next')nextRound();
+  else if(a==='leave')leave();
+});
+</script>
+</body>
+</html>

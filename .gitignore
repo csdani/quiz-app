@@ -1,0 +1,12 @@
+node_modules/
+.firebase/
+*.log
+.DS_Store
+
+# Titkok: soha ne kerüljenek a repóba
+.env
+.env.*
+.secret.local
+*.local
+serviceAccount*.json
+*-firebase-adminsdk-*.json
