@@ -170,5 +170,63 @@ Melyik sakkszámítógép győzte le Kaszparovot 1997-ben?|Deep Blue|AlphaGo|Wat
 Kit tartanak az első programozónak?|Ada Lovelace|Grace Hopper|Marie Curie|Hedy Lamarr|Charles Babbage analitikus gépéhez írt algoritmust.
 Ki törte fel munkatársaival az Enigma kódját Angliában?|Alan Turing|Claude Shannon|Charles Babbage|John von Neumann|Bletchley Parkban dolgozott.
 Mi a phishing?|Adathalászat|Vírusirtás|Titkosítás|Tömörítés|A csalók megbízható félnek adják ki magukat.
+`},
+{rows:`
+Tim Berners-Lee|World Wide Web
+Elon Musk|Tesla és SpaceX
+Jack Dorsey|Twitter
+Reed Hastings|Netflix
+Travis Kalanick|Uber
+Brian Chesky|Airbnb
+Kevin Systrom|Instagram
+Pavel Durov|Telegram
+Sam Altman|OpenAI
+`,ask:[['Mihez kötődik leginkább a neve: {0}?',1,'{0} – {1}.'],['Ki kötődik leginkább ehhez: {1}?',0,'{0} – {1}.']]},
+{rows:`
+kilobájt|ezer bájt
+megabájt|egymillió bájt
+gigabájt|egymilliárd bájt
+terabájt|ezermilliárd bájt
+`,ask:[['Kb. mennyi 1 {0}?',1,'1 {0}: kb. {1}.']]},
+{quiz:`
+Mit jelent a Wi-Fi hétköznapi értelemben?|Vezeték nélküli hálózat|Vezetékes telefon|Műholdas helymeghatározás|Rövidtávú fizetés|Az eszközök rádióhullámokkal kapcsolódnak.
+Kiről vagy miről kapta a nevét a Bluetooth?|Egy viking királyról|Egy kék színű chipről|Egy fogorvosról|Egy városról|Kékfogú Harald egyesítette a dán törzseket.
+Mi volt látható az Apple legelső, 1976-os logóján?|Newton egy almafa alatt|Szivárványos alma|Fehér alma|Egy körte|A harapott alma 1977-ben jelent meg.
+Melyik cég fejlesztette a Windowst?|Microsoft|Apple|IBM|Google|Az első változat 1985-ben jelent meg.
+Mi a laptop másik neve?|Notebook|Desktop|Tablet|Szerver|Az asztali gép a desktop.
+Mi az e-mail-címekben lévő @ jel közkeletű magyar neve?|Kukac|Csiga|Majom|Kampó|Hivatalosabb olvasata: „at”.
+Melyik billentyű törli a kurzor előtti karaktert?|Backspace|Delete|Enter|Tab|A Delete a kurzor utánit törli.
+Hány betű van egymás mellett a „QWERTZ” elnevezésben?|6|5|7|8|A billentyűzet bal felső betűsoráról kapta a nevét.
+Mi a különbség a magyar QWERTZ és az angol QWERTY kiosztás között?|A Z és az Y helye|Az A és az S helye|A számok hiánya|Nincs szóköz|A németben is QWERTZ a szokásos.
+Mi a processzor sebességének szokásos mértékegysége?|Gigahertz|Gigabájt|Watt|Pixel|Az órajelet méri.
+Mi a pixel?|A digitális kép legkisebb pontja|Egy fájlformátum|Memóriaegység|Vírusfajta|A 4K-s kép több mint 8 millió pixelből áll.
+Hány pixel széles a Full HD kép?|1920|1280|3840|1024|Magassága 1080 képpont.
+Mi a „tűzfal” a számítástechnikában?|A hálózati forgalmat szűrő védelem|Tűzálló géptok|Hűtőrendszer|Biztonsági mentés|Az illetéktelen hozzáférést akadályozza.
+Mi a „cookie” az interneten?|A böngészőben tárolt kis adatfájl|Vírus|Reklámblokkoló|Levélmelléklet|A weboldal így ismeri fel a visszatérő látogatót.
+Mi a zsarolóvírus célja?|Fájlok titkosítása váltságdíjért|Gyorsítás|Képernyővédés|Zenelejátszás|Rendszeres mentéssel csökkenthető a kár.
+Mi a spam?|Kéretlen üzenet|Titkosított levél|Rövid videó|Hangüzenet|A név egy konzervhústól ered, a Monty Python egyik jelenete nyomán.
+Melyik eszköz nyomtat tárgyakat rétegenként?|3D nyomtató|Lézernyomtató|Szkenner|Plotter|Gyakran műanyag szálból dolgozik.
+Milyen akkumulátor van a legtöbb okostelefonban?|Lítiumion|Ólom-savas|Nikkel-kadmium|Cink-szén|Az autók indítóakkumulátora többnyire ólom-savas.
+Melyik magyar cég volt híres izzólámpáiról?|Tungsram|Videoton|Orion|Ikarus|A volfrámszálas izzót itt fejlesztették.
+Melyik magyar gyár készített autóbuszokat?|Ikarus|Videoton|Csepel Művek|Tungsram|A 200-as sorozat több tízezer példányban készült.
+Melyik magyar cég készített tévéket Székesfehérváron?|Videoton|Orion|Tungsram|Ganz|Rádiókat és számítógépeket is gyártott.
+Mit fejlesztett Bródy Imre?|Kriptontöltésű izzót|Helikoptert|Golyóstollat|Televíziót|A Tungsram kutatója volt.
+Mit talált fel Bíró László?|A golyóstollat|A gyufát|A telefont|A fényképezőgépet|Angolul ma is „biro” a neve sok helyen.
+Mit talált fel Irinyi János?|A zajtalan gyufát|A dinamót|A golyóstollat|A szódavizet|Diákként egy sikertelen kísérlet adta az ötletet.
+Mit fejlesztett Asbóth Oszkár?|Helikoptert|Tengeralattjárót|Rakétát|Villamost|1928-ban emelkedett fel kísérleti gépe.
+Mit talált fel Puskás Tivadar?|A telefonhírmondót|A telefont|A rádiót|A távírót|Budapesten 1893-ban indult el.
+Kik voltak a transzformátor magyar feltalálói?|Déri, Bláthy és Zipernowsky|Jedlik, Irinyi és Bíró|Kandó, Bánki és Csonka|Neumann, Wigner és Teller|1885-ben szabadalmaztatták.
+Mi fűződik Kandó Kálmán nevéhez?|A vasút villamosítása|A repülés|A fényképezés|A rádiózás|Fázisváltós villanymozdonyt tervezett.
+Melyik műholdas helymeghatározó rendszert üzemelteti az Egyesült Államok?|GPS|Galileo|GLONASS|BeiDou|A Galileo az Európai Unióé.
+Mi a Galileo az európai űrtechnikában?|Műholdas helymeghatározó rendszer|Űrállomás|Rakéta|Távcső|A GPS európai megfelelője.
+Miből lesz az áram egy szélturbinában?|A szél mozgási energiájából|A levegő hőjéből|Napfényből|Villámokból|A lapátok generátort hajtanak.
+Mi hajtja a gőzgépet?|Vízgőz nyomása|Szél|Elektromosság|Benzin robbanása|Az ipari forradalom kulcsgépe volt.
+Melyik jármű halad mágneses lebegtetéssel?|Maglev vonat|Trolibusz|Sikló|Légpárnás hajó|Sanghajban is jár ilyen.
+Mi a drón?|Pilóta nélküli légi jármű|Vitorlázó repülő|Hőlégballon|Műhold|Távirányítással vagy önállóan repül.
+Mit mér a radar?|Tárgyak távolságát rádióhullámokkal|Hőmérsékletet|Hangerőt|Súlyt|A szonár hanghullámokkal működik.
+Mire használják a szonárt?|Víz alatti tárgyak felderítésére|Időjárás-előrejelzésre|Telefonálásra|Vérnyomásmérésre|A tengeralattjárók is ezzel tájékozódnak.
+Mi volt a neve a szovjet szuperszonikus utasszállítónak?|Tu–144|Il–62|An–2|MiG–21|Hamarabb szállt fel, mint a Concorde.
+Mi az An–225 Mrija?|Óriási teherszállító repülőgép|Helikopter|Űrhajó|Tengeralattjáró|2022-ben, Ukrajnában semmisült meg.
+Mi a legnagyobb utasszállító repülőgép?|Airbus A380|Boeing 747|Boeing 777|Airbus A350|Két teljes utasszintje van.
 `}
 ];

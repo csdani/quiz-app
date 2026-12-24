@@ -4,7 +4,9 @@ export const TOPICS = {
   'Filmek': 'filmek', 'Földrajz': 'foldrajz', 'Állatok': 'allatok', 'Magyar történelem': 'magyar-tortenelem',
   'Zene': 'zene', 'Tudomány': 'tudomany', 'Étel és ital': 'etel-es-ital', 'Sport': 'sport',
   'Világtörténelem': 'vilagtortenelem', 'Irodalom': 'irodalom', 'Űrkutatás': 'urkutatas', 'Technika': 'technika',
-  'Mesék és mondák': 'mesek-es-mondak', 'Mitológia': 'mitologia', 'Autók': 'autok', 'Nyelvek': 'nyelvek',
+  'Mesék és mondák': 'mesek-es-mondak', 'Mitológia': 'mitologia', 'Autók': 'autok', 'Nyelvek': 'nyelvek', 'Sorozatok': 'sorozatok',
+  'Videójátékok': 'videojatekok', 'Emberi test': 'emberi-test', 'Művészet': 'muveszet', 'Magyarország': 'magyarorszag',
+  'Szólások és szavak': 'szolasok-es-szavak',
 };
 
 const parse = (s) => s.trim().split('\n').map((l) => l.split('|').map((c) => c.trim()));

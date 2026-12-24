@@ -140,5 +140,65 @@ Ki volt Arthur király varázslója?|Merlin|Gandalf|Morgana|Óz|Egyes változato
 Melyik tóban él a legenda szerint Nessie?|Loch Ness|Windermere|Bajkál|Comói-tó|Skóciában található.
 Melyik mesés lény születik újjá hamvaiból?|Főnix|Griff|Sárkány|Pegazus|Sok nép mondáiban szerepel.
 Milyen állat a turul?|Madár|Szarvas|Ló|Farkas|Sólyom- vagy sasszerű mitikus madár.
+`},
+{rows:`
+Hófehérke|Grimm testvérek
+Aladdin|Az Ezeregyéjszaka meséi
+Ali baba és a negyven rabló|Az Ezeregyéjszaka meséi
+Szindbád, a tengerész|Az Ezeregyéjszaka meséi
+A róka és a szőlő|Aiszóposz
+A tücsök és a hangya|Aiszóposz
+Pöttyös Panni|Szepes Mária
+Bogyó és Babóca|Bartos Erika
+Süsü, a sárkány|Csukás István
+Pom Pom meséi|Csukás István
+Vuk|Fekete István
+Mazsola|Bálint Ágnes
+Frakk, a macskák réme|Bálint Ágnes
+A Négyszögletű Kerek Erdő|Lázár Ervin
+Berzsián és Dideki|Lázár Ervin
+A graffaló|Julia Donaldson
+`,ask:[['Kihez vagy mihez kötődik: {0}?',1,'{0} – {1}.'],['Melyik mese kötődik hozzá: {1}?',0,'{0} – {1}.']]},
+{quiz:`
+Hogy kezdődik a legtöbb magyar népmese?|Egyszer volt, hol nem volt|Élt egyszer régen|Messze-messze|Volt egy ember|Az Óperenciás-tengeren is túl.
+Hogyan végződik sok magyar mese?|Boldogan éltek, míg meg nem haltak|Azzal hazamentek|És mind elaludtak|Azóta is várnak|Gyakori még: „Itt a vége, fuss el véle”.
+Melyik tengeren túl játszódnak a magyar mesék?|Óperenciás|Földközi|Fekete|Északi|A név eredetét sokan az Enns folyóhoz kötik.
+Hány feje szokott lenni a legerősebb sárkánynak a magyar mesékben a 3, 7 és 12 közül?|12|3|7|1|A hősnek egyre több fejűekkel kell megküzdenie.
+Hányadik királyfi szokta teljesíteni a próbát a mesékben?|A legkisebb|A legnagyobb|A középső|Mind együtt|A három testvér közül a legfiatalabb jár sikerrel.
+Mit húznak ki közös erővel a mesében a nagyapó és társai?|Répát|Fát|Hordót|Halat|Végül a kisegér segítsége dönt.
+Kit győz le Lúdas Matyi háromszor?|Döbrögit|A sárkányt|Mátyás királyt|A boszorkányt|Háromszor veri vissza rajta a verést.
+Mit vettek el Lúdas Matyitól?|A libáit|A lovát|A házát|A kalapját|Döbrögi a vásáron vette el tőle őket.
+Mit ad Mátyás királynak az okos lány: hozott is, meg nem is…?|Galambot, amely elrepült|Üres kosarat|Lyukas korsót|Törött tojást|Két szita közt vitte az ajándékot.
+Ki lopta el a csodalámpát Aladdintól?|A gonosz varázsló|A szultán|A dzsinn|Ali baba|Új lámpát ígért a régiért cserébe.
+Mi Aladdin közlekedőeszköze a Disney-filmben?|Repülő szőnyeg|Repülő hajó|Táltos ló|Sárkány|A mesében a dzsinn segíti.
+Mit mond Ali baba a barlang előtt?|Szézám, tárulj!|Abrakadabra!|Hókuszpókusz!|Terülj, terülj!|A szezámmag arab nevéből származhat.
+Melyik varázstárgy ad ételt a magyar mesékben?|Terülj, terülj, asztalkám|Hétmérföldes csizma|Láthatatlanná tévő köpeny|Beszélő tükör|Csak ki kell mondani a varázsigét.
+Mire jó a hétmérföldes csizma?|Gyorsan nagy távot lép vele a viselője|Láthatatlanná tesz|Repít|Megvéd a tűztől|Hüvelyk Matyi meséjében is szerepel.
+Mitől szúrja meg magát Csipkerózsika?|Orsótól|Rózsatövistől|Kardtól|Tűpárnától|Az átok a tizenötödik (más változatban tizenhatodik) évére szólt.
+Hány évig alszik Csipkerózsika?|100|10|50|1000|Vele együtt az egész palota elalszik.
+Ki nyeli le Piroskát?|A farkas|A medve|A sárkány|A boszorkány|A vadász szabadítja ki a nagymamával együtt.
+Mit visz Piroska a kosarában?|Ételt a nagymamának|Virágot a vadásznak|Gombát az anyjának|Gyertyát a templomba|Az erdőn át vezet az útja.
+Mivé változik a békakirály?|Királyfivá|Lóvá|Sárkánnyá|Hattyúvá|A királylány aranylabdáját hozta fel a kútból.
+Mi történik, ha Holle anyó megrázza a dunyháját?|Havazik|Esik az eső|Szél támad|Mennydörög|A szorgalmas lányra arany hull, a lustára szurok.
+Melyik négy állat a brémai muzsikus?|Szamár, kutya, macska, kakas|Ló, kutya, liba, macska|Tehén, birka, kakas, egér|Szamár, róka, nyúl, kakas|Egymás hátára állva ijesztik el a rablókat.
+Milyen állattá nő fel a rút kiskacsa?|Hattyúvá|Gólyává|Lúddá|Kócsaggá|Andersen meséje önéletrajzi ihletésű.
+Miért hal meg reggelre a kis gyufaárus lány?|Megfagy|Éhes farkasok támadják meg|Beteg lesz a füsttől|Eltéved|A gyufák fényében látomásokat lát.
+Miből készült Pinokkió?|Fából|Agyagból|Rongyból|Papírból|Dzsepettó faragta.
+Mi történik, ha Pinokkió hazudik?|Megnő az orra|Elpirul|Zsugorodik|Csuklik|A regényt Carlo Collodi írta.
+Mi volt Pán Péter kísérője?|Egy tündér, Csingiling|Egy kutya|Egy róka|Egy bagoly|Tündérporral lehet repülni.
+Milyen rejtélyes úton jut Alice Csodaországba?|Nyúlüregen át|Tükrön át|Szekrényen át|Vonattal|A tükrön át a folytatásban jut át.
+Milyen úton jutnak Narniába a gyerekek az első történetben?|Egy szekrényen át|Kúton át|Nyúlüregen át|Vonattal|A szerző C. S. Lewis.
+Mi Harisnyás Pippi majmának a neve?|Nilsson úr|Kobold úr|Vili|Kapitány|Lovát is a verandán tartja.
+Milyen színű Pippi haja?|Vörös|Szőke|Fekete|Barna|Két elálló copfba fonja.
+Ki Süsü barátja a bábfilmben, akinek segít elnyerni a királylányt?|A királyfi|A kancellár|A sárkányfű-árus|A kis herceg|Süsü látszatharcot vív vele.
+Hány feje van Süsünek?|1|3|7|2|Ezért gúnyolják a többi sárkányok.
+Mi Vuk nagybátyjának a neve?|Karak|Kag|Íny|Tás|Ő tanítja meg vadászni.
+Mit jelent Vuk nyelvén a „Simabőrű”?|Embert|Kutyát|Kígyót|Halat|Fekete István regényében az állatoknak saját szavaik vannak.
+Milyen állat Kele?|Gólya|Róka|Bagoly|Vidra|Fekete István regényhőse.
+Milyen állat Lutra?|Vidra|Borz|Farkas|Kutya|A latin lutra szó vidrát jelent.
+Milyen állat Bogáncs?|Kutya|Ló|Macska|Szarvas|Egy puli története.
+Milyen állat Bambi?|Őz|Szarvasmarha|Nyúl|Róka|A Disney-filmben fehérfarkú szarvas, a regényben őz.
+Melyik híres német városhoz fűződik a patkányfogó legendája?|Hameln|Bréma|München|Köln|A furulyás végül a gyerekeket csalta el.
+Melyik városhoz kötődik a Gólem legendája?|Prága|Bécs|Varsó|Budapest|Löw rabbi keltette életre az agyagembert.
 `}
 ];

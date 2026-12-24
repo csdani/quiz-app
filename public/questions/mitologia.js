@@ -142,5 +142,69 @@ Kinek a fonala segítette Thészeuszt?|Ariadnéé|Arakhnéé|Pénelopéé|A Moir
 Melyik istennők fonják az élet fonalát a görög mitológiában?|A Moirák|A Múzsák|A Khariszok|Az Erinnüszök|Klóthó, Lakheszisz és Atroposz.
 Mit jelent az, hogy „Damoklész kardja”?|Állandó, fenyegető veszély|Győztes fegyver|Igazságos ítélet|Elveszett kincs|A kard egyetlen lószőrszálon függött felette.
 Mi az, ami valakinek az „Akhilleusz-sarka”?|A gyenge pontja|Az erőssége|A titka|A vagyona|Akhilleuszt csak a sarkán lehetett megsebezni.
+`},
+{rows:`
+Zeusz|villám
+Poszeidón|háromágú szigony
+Hermész|szárnyas saru
+Apollón|lant
+Artemisz|íj és nyíl
+Héphaisztosz|kalapács és üllő
+Dionüszosz|szőlő
+Athéné|bagoly
+Héra|páva
+Aphrodité|galamb
+Héliosz|napszekér
+Démétér|búzakalász
+Erósz|szerelmet ébresztő nyíl
+Héraklész|bunkó és oroszlánbőr
+`,ask:[['Mi a jellegzetes jelképe: {0}?',1,'{0}: {1}.'],['Kinek a jelképe: {1}?',0,'{0}: {1}.']]},
+{quiz:`
+Kik voltak az olümposzi istenek elődei, akiket legyőztek?|Titánok|Gigászok|Kentaurok|Nimfák|Vezérük Kronosz volt.
+Ki nyelte le a saját gyermekeit?|Kronosz|Zeusz|Hádész|Uranosz|Zeuszt az anyja, Rheia mentette meg.
+Mit lopott el Prométheusz az istenektől?|A tüzet|Az ambróziát|A villámot|Az aranygyapjút|Büntetésül egy sas marcangolta a máját.
+Mi volt Ikarosz vesztének oka?|Túl közel repült a Naphoz|Túl nehéz volt|Vihar sodorta el|Nyíl találta el|A szárnyait összetartó viasz megolvadt.
+Hogyan büntették Szüsziphoszt?|Örökké sziklát kell görgetnie|Örök éhség gyötri|Kővé vált|Sasok tépik|A kő a csúcs előtt mindig visszagurul.
+Miért szenved Tantalosz?|Nem éri el a vizet és a gyümölcsöt|Sziklát cipel|Örökké fut|Nem tud aludni|Innen ered a „tantaluszi kínok” kifejezés.
+Mi maradt Pandóra szelencéjében?|A remény|A betegség|A harag|Az irigység|A bajok mind kiszabadultak belőle.
+Mivé változott át minden, amihez Midasz ért?|Arannyá|Kővé|Jéggé|Virággá|Az ételét sem tudta megenni.
+Mibe szeretett bele Narkisszosz?|A saját tükörképébe|Egy szoborba|Egy hattyúba|A Holdba|A nárcisz virága őrzi a nevét.
+Melyik szobrász szeretett bele a saját szobrába?|Pügmalión|Daidalosz|Pheidiasz|Orpheusz|Aphrodité életre keltette a szobrot.
+Miért nem hozhatta vissza Orpheusz Eurüdikét?|Hátranézett|Elfelejtette a dalt|Nem volt pénze|Elaludt|Hádész ezt az egy dolgot tiltotta meg.
+Melyik testrésze volt Akhilleusz sebezhető pontja?|A sarka|A szíve|A szeme|A nyaka|Anyja itt fogta, amikor a Sztüxbe mártotta.
+Mi történik azzal, aki Medusza szemébe néz?|Kővé válik|Megvakul|Elalszik|Aranyból lesz|Perszeusz a pajzsa tükrében nézte.
+Mi nőtt Medusza haja helyén?|Kígyók|Tövisek|Lángok|Tollak|A három gorgó egyike volt.
+Hány feje van Kerberosznak általában?|3|2|7|9|Az alvilág kapuját őrzi.
+Mi nőtt a lernéi hüdra levágott feje helyére?|Két új fej|Szárny|Semmi|Egy kígyó|Héraklész tűzzel égette ki a sebeket.
+Mi a Minótaurosz lakhelye?|Labirintus|Barlang az Olümposzon|Vulkán|Tenger mélye|Daidalosz építette Krétán.
+Mit kérdezett a Szfinx: mi jár reggel négy, délben két, este három lábon?|Az ember|A ló|A kutya|A kakas|Oidipusz fejtette meg.
+Mennyi ideig tartott Odüsszeusz hazaútja a háború után?|10 évig|1 évig|3 évig|20 évig|Összesen húsz évig volt távol.
+Mi Odüsszeusz hazájának neve?|Ithaka|Spárta|Kréta|Trója|Felesége, Pénelopé várta itt.
+Mit szőtt és bontott fel Pénelopé éjjelente?|Halotti leplet|Vitorlát|Szőnyeget|Menyasszonyi ruhát|Így halogatta a kérőket.
+Mivé változtatta Kirké Odüsszeusz társait?|Disznókká|Farkasokká|Madarakká|Halakká|A varázslónő Aiaié szigetén élt.
+Hogyan menekült meg Odüsszeusz a szirénektől?|Az árbochoz kötöztette magát|Megölte őket|Álcázta a hajót|Hangosabban énekelt|Társai fülét viasszal tömte be.
+Hány szeme van Polüphémosznak?|1|2|3|100|A küklópszot Odüsszeusz vakította meg.
+Ki építette a trójai falovat?|Epeiosz|Daidalosz|Akhilleusz|Hektór|Az ötletet Odüsszeusznak tulajdonítják.
+Ki volt a trójaiak legnagyobb hőse?|Hektór|Akhilleusz|Aiasz|Agamemnón|Akhilleusz párviadalban ölte meg.
+Ki rabolta el Helenét?|Parisz|Hektór|Odüsszeusz|Meneláosz|A spártai király felesége volt.
+Ki ölte meg a Minótauroszt?|Thészeusz|Héraklész|Perszeusz|Iaszón|Ariadné fonala vezette ki a labirintusból.
+Mi volt Iaszón hajójának neve?|Argó|Titanic|Ithaka|Pegazus|Legénységét argonautáknak hívták.
+Melyik istenről kapta a nevét az angol Thursday, vagyis csütörtök?|Thor|Odin|Tyr|Freya|A szerda (Wednesday) Odin nevét őrzi.
+Milyen állatok húzzák Thor kocsiját?|Kecskék|Lovak|Macskák|Farkasok|Freyáét viszont macskák húzzák.
+Milyen különleges tulajdonsága van Sleipnirnek, Odin lovának?|Nyolc lába van|Szárnya van|Láthatatlan|Két feje van|Loki az anyja.
+Hogy hívják a hősöket a csatamezőről elvivő harcos nőket az északi mítoszokban?|Valkűrök|Nornák|Szirének|Fúriák|Wagner operát is írt róluk.
+Mi a neve az emberek világának az északi mitológiában?|Midgard|Asgard|Jötunheim|Helheim|Asgard az isteneké.
+Milyen növény okozta Baldr halálát?|Fagyöngy|Tölgy|Bodza|Kender|Minden más megesküdött, hogy nem bántja.
+Milyen fejjel ábrázolják Anubiszt?|Sakál|Sólyom|Macska|Krokodil|A mumifikálás istene.
+Milyen fejjel ábrázolják Hóruszt?|Sólyom|Sakál|Íbisz|Oroszlán|Szeme védelmező jelkép.
+Milyen állat volt szent Básztet istennőnek?|Macska|Kutya|Krokodil|Kobra|Bubasztiszban volt a szentélye.
+Ki ölte meg Oziriszt?|Széth|Hórusz|Anubisz|Thot|A testét Ízisz rakta össze.
+Hány feje van Brahmának általában az ábrázolásokon?|4|1|3|10|A hindu teremtő isten.
+Hogyan nevezik Visnu földi megtestesüléseit?|Avatár|Karma|Guru|Mantra|Ilyen Krisna és Ráma.
+Melyik mezopotámiai hős kereste az örök életet?|Gilgames|Hammurapi|Marduk|Enkidu|Uruk királya volt.
+Melyik szárnyas ló született Medusza véréből?|Pegazus|Sleipnir|Bukephalosz|Epona|Bellerophontész lovagolta meg.
+Mi a főnixmadár sorsa?|Elég, majd hamvaiból újjászületik|Soha nem száll le|Kővé válik|Tengerbe vész|A megújulás jelképe.
+Mi volt az istenek eledele az Olümposzon?|Ambróziát|Mannát|Mézet|Kenyeret|Italuk a nektár volt.
+Mi volt a neve az alvilág folyójának, amely felejtést hozott?|Léthé|Sztüx|Akherón|Kókütosz|Aki ivott belőle, elfelejtette a múltját.
 `}
 ];

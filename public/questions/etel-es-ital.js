@@ -211,5 +211,45 @@ Mennyi alkohol van általában a sörben?|Kb. 4–5%|Kb. 0,1%|Kb. 20%|Kb. 40%|Va
 Miből származik a sör jellegzetes kesernyés íze?|Komlóból|Árpából|Élesztőből|Rozsból|A komló a tartósságot is növeli.
 Melyik gabonából készül hagyományosan a sörmaláta?|Árpából|Kukoricából|Zabból|Kölesből|Búzából is készülnek sörök.
 Hány kilokalória van nagyjából egy gramm zsírban?|9|4|7|2|A szénhidrát és a fehérje kb. 4.
+`},
+{quiz:`
+Melyik paprikás ételt eszik leggyakrabban nokedlivel?|Csirkepaprikás|Rakott krumpli|Lecsó|Kelkáposzta-főzelék|Tejföl is kell bele.
+Mi a lecsó három alapzöldsége?|Paprika, paradicsom, hagyma|Krumpli, répa, borsó|Cukkini, gomba, spenót|Bab, kukorica, tök|Kolbásszal és tojással is készítik.
+Mi a különbség a gulyás és a pörkölt között?|A gulyás leves|A pörkölt leves|A gulyás édes|Nincs különbség|Külföldön gyakran összekeverik őket.
+Miben sül hagyományosan a lángos?|Bő olajban|Vízben|Gőzben|Parázson, hamuban|Sajttal, tejföllel és fokhagymával népszerű.
+Milyen formájú a kürtőskalács?|Üreges henger|Gömb|Lapos kör|Háromszög|Erdélyi eredetű, parázs felett sült édesség.
+Mi van a zserbóban a lekvár mellett?|Dió|Mák|Túró|Kókusz|Teteje csokoládéval bevont.
+Hány lapból áll hagyományosan a dobostorta tésztája?|6|3|4|10|Dobos C. József 1885-ben mutatta be.
+Mivel töltik a Rigó Jancsit?|Csokoládékrémmel|Vaníliakrémmel|Diókrémmel|Gyümölcslével|Egy cigányprímásról nevezték el.
+Miből készül a somlói galuska?|Piskótából|Kelt tésztából|Rétestésztából|Linzerből|Csokiöntettel, tejszínhabbal tálalják.
+Mi az isler?|Lekvárral töltött, csokival bevont keksz|Fánk|Palacsinta|Fagylalt|A neve Bad Ischl városára utal.
+Mivel töltik a Gundel-palacsintát?|Diós töltelékkel|Túróval|Lekvárral|Hússal|Csokoládéöntettel tálalják.
+Mivel töltik a hortobágyi palacsintát?|Húsos töltelékkel|Dióval|Mákkal|Kakaóval|Paprikás szaft kerül rá.
+Mi a tiramisu fő ízesítője?|Kávé|Citrom|Menta|Málna|Mascarponéval és babapiskótával készül.
+Melyik a világ második legdrágább fűszere a sáfrány után?|Vanília|Bors|Só|Pirospaprika|Kézzel porozzák be az orchidea virágát.
+Melyik levél ízesíti a genovai pestót?|Bazsalikom|Menta|Petrezselyem|Zsálya|Fenyőmaggal, sajttal és olívaolajjal keverik.
+Mi a szójaszósz alapja?|Erjesztett szójabab|Hal|Gomba|Alga|Ázsiai konyhák alapfűszere.
+Milyen színű a friss wasabi?|Zöld|Vörös|Fehér|Sárga|Sok helyen torma adja a pótlékát.
+Mi a kimcsi alapja leggyakrabban?|Kínai kel|Uborka|Fejes saláta|Cékla|Csilivel fűszerezve erjesztik.
+Milyen húsból készül hagyományosan a bécsi szelet (Wiener Schnitzel)?|Borjú|Sertés|Csirke|Marha felsál|A sertésből készültet Ausztriában külön jelölik.
+Mi a croissant eredeti formája?|Félhold|Kör|Négyzet|Csillag|A bécsi kifliből fejlődött ki.
+Milyen gabonából készül a polenta?|Kukorica|Búza|Rizs|Árpa|Magyarul puliszka.
+Miből főzik a szakét?|Rizsből|Szilvából|Búzából|Krumpliból|Erjesztett ital.
+Melyik növényből készül a tequila?|Kék agavéból|Kaktuszból|Kukoricából|Cukornádból|Mexikó Jalisco államához kötődik.
+Miből készül a rum?|Cukornádból|Árpából|Szőlőből|Almából|A Karib-térség jellegzetes itala.
+Melyik országban van Champagne, a pezsgő hazája?|Franciaország|Olaszország|Spanyolország|Németország|Csak az itt készült pezsgőt hívhatják champagne-nak.
+Mi az olasz habzóbor neve?|Prosecco|Cava|Champagne|Sekt|A cava spanyol, a sekt német.
+Melyik tea NEM a teacserjéből készül?|Rooibos|Fekete tea|Zöld tea|Oolong|Dél-Afrikában őshonos növényből van.
+Mi a matcha?|Porrá őrölt zöld tea|Kávéfajta|Rizsliszt|Algapor|A japán teaszertartás alapja.
+Melyik zöldségtől könnyezünk vágás közben?|Vöröshagyma|Répa|Uborka|Karalábé|Kéntartalmú gázt szabadít fel.
+Melyik gyümölcsnek kívül vannak a „magjai”?|Eper|Málna|Ribizli|Áfonya|Valójában apró aszmagtermések.
+Mi az aszalt szilva alapanyaga?|Szilva|Szőlő|Sárgabarack|Füge|A mazsola szőlőből van.
+Melyik gyümölcs a „büdös” délkelet-ázsiai csemege?|Durián|Licsi|Mangó|Papaja|Sok szállodába tilos bevinni.
+Milyen az igazi mozzarella di bufala teje?|Bivalytej|Tehéntej|Kecsketej|Juhtej|Campania vidékéről származik.
+Miből készül az eredeti feta?|Juhtejből|Tehéntejből|Bivalytejből|Szójából|Legfeljebb 30 százalék kecsketej lehet benne.
+Milyen színű a cékla leve?|Bíborvörös|Narancs|Zöld|Sárga|A borscs is ettől színes.
+Mi készül Roquefort barlangjaiban?|Kéksajt|Bor|Sonka|Pezsgő|A nemespenész itt fejlődik ki.
+Melyik két összetevője van az Aperol Spritznek az Aperol mellett?|Prosecco és szóda|Vodka és tonik|Gin és limonádé|Rum és kóla|Narancsszelettel tálalják.
+Milyen ital a Baileys?|Ír krémlikőr|Skót whisky|Német sör|Olasz bor|Whiskey és tejszín keveréke.
 `}
 ];

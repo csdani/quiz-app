@@ -199,5 +199,92 @@ Melyik állat alszik állva is?|Ló|Kutya|Macska|Nyúl|A mély alváshoz viszont
 Melyik állat szarva valójában összetapadt keratinszálakból áll?|Orrszarvú|Szarvas|Elefánt|Rozmár|Ugyanaz az anyag, mint a körmünké.
 Miből van az elefánt agyara?|Módosult metszőfogból|Csontból|Szaruból|Porcból|Anyaga az elefántcsont.
 Melyik állat változtatja a színét hangulata szerint is?|Kaméleon|Leguán|Teknős|Krokodil|A színváltás hőszabályozásra és jelzésre szolgál.
+`},
+{rows:`
+oroszlán|falka
+méh|raj
+hal|raj
+ló|ménes
+birka|nyáj
+tehén|gulya
+disznó|konda
+farkas|falka
+hangya|boly
+`,ask:[['Hogy nevezzük a csoportját ennek az állatnak: {0}?',1,'{0}: {1}.']]},
+{rows:`
+kutya|ugat
+macska|nyávog
+ló|nyerít
+szarvasmarha|bőg
+sertés|röfög
+kecske|mekeg
+liba|gágog
+kacsa|hápog
+kakas|kukorékol
+béka|brekeg
+kígyó|sziszeg
+veréb|csiripel
+galamb|turbékol
+varjú|károg
+bagoly|huhog
+méh|zümmög
+farkas|üvölt
+gólya|kelepel
+elefánt|trombitál
+`,ask:[['Milyen hangot ad ki: {0}?',1,'{0}: {1}.'],['Melyik állatra mondjuk, hogy {1}?',0,'{0}: {1}.']]},
+{rows:`
+pók|8
+hangya|6
+rák (tízlábú)|10
+ló|4
+kígyó|0
+szúnyog|6
+skorpió|8
+strucc|2
+méh|6
+kullancs (kifejlett)|8
+`,ask:[['Hány lába van általában: {0}?',1,'{0}: {1} láb.',{near:1}]]},
+{rows:`
+odú|harkály
+vár (föld alatti járat)|nyúl
+kaptár|méh
+pókháló|pók
+hangyaboly|hangya
+kotorék|róka
+vakondtúrás|vakond
+`,ask:[['Melyik állat készíti vagy lakja: {0}?',1,'{0}: {1}.']]},
+{quiz:`
+Melyik a legnagyobb macskaféle?|Tigris|Oroszlán|Jaguár|Leopárd|A hím szibériai tigris a 200 kg-ot is jóval meghaladhatja.
+Milyen nyelve van a zsiráfnak?|Hosszú, sötét színű|Rövid, fehér|Villás|Nincs nyelve|Akár 45-50 centiméteres is lehet.
+Melyik állat csíkjai egyediek, mint az ujjlenyomat?|Zebra|Mosómedve|Borz|Szúnyog|Nincs két egyforma mintázatú zebra.
+Mit eszik a hangyász?|Hangyát és termeszt|Fűszálat|Halat|Gyümölcsöt|Ragacsos nyelvével napi több ezret fog.
+Hol él a jegesmedve?|Az Északi-sarkvidéken|A Déli-sarkvidéken|Mindkét sarkvidéken|A Himalájában|Pingvinnel ezért a természetben nem találkozik.
+Hol élnek szinte kizárólag vadon a makik?|Madagaszkáron|Ausztráliában|Borneón|Új-Zélandon|A gyűrűsfarkú maki a legismertebb.
+Mit csinál a strucc valójában veszély esetén?|Elfut vagy a földhöz lapul|Homokba dugja a fejét|Elrepül|Üregbe bújik|A homokba dugott fej csak legenda.
+Melyik madár tud hátrafelé is repülni?|Kolibri|Fecske|Sas|Galamb|Szárnya másodpercenként több tucatszor csap.
+Melyik állat ismert arról, hogy halottnak tetteti magát?|Oposszum|Vidra|Mókus|Nyest|Angolul „playing possum” a színlelés.
+Milyen állat a dingó?|Kutyaféle|Macskaféle|Erszényes|Rágcsáló|Ausztráliában él vadon.
+Milyen állat a mungó?|Kisragadozó emlős|Madár|Kígyó|Hal|Kígyóvadászként ismert.
+Milyen állat a dugong?|Tengeri emlős|Hal|Teknős|Madár|A manátuszok rokona.
+Milyen állat a kondor?|Dögevő ragadozó madár|Hal|Antilop|Gyík|Az Andokban él, óriási a szárnyfesztávolsága.
+Mi a kaméleon nyelvének különlegessége?|A testénél is hosszabbra kilőhető|Kétágú és mérges|Csípős|Mozdulatlan|A rovarokat villámgyorsan kapja el vele.
+Hány karja van a polipnak?|8|6|10|12|A tintahalnak ezen felül két fogókarja is van.
+Hány karja van általában a tengeri csillagnak?|5|4|6|8|Az elvesztett karját visszanövesztheti.
+Milyen az éti csiga ivara?|Hímnős|Mindig hím|Mindig nőstény|Ivartalan|Mindkét ivarszerve megvan.
+Mivel lélegeznek a halak?|Kopoltyúval|Tüdővel|Bőrrel|Orrlyukkal|A bálna viszont tüdővel lélegzik.
+Mi a legnagyobb élő hüllő?|Bordás krokodil|Komodói varánusz|Anakonda|Óriásteknős|Délkelet-Ázsiában és Ausztráliában él.
+Mennyi ideig vemhes nagyjából a macska?|2 hónapig|1 hónapig|5 hónapig|9 hónapig|Átlagosan 63–65 napig.
+Melyik érzékszerve a legfejlettebb a kutyának?|A szaglása|A látása|Az ízlelése|A tapintása|Sokszorosan jobb, mint az emberé.
+Melyik szúnyogok szívnak vért?|Csak a nőstények|Csak a hímek|Mindkettő egyformán|Csak a lárvák|A tojások fejlesztéséhez kell a fehérje.
+Mi a lepkék pikkelyes szárnyán lévő „hímpor”?|Apró pikkelyek|Virágpor|Zsír|Só|Ezek adják a szárny színeit.
+Melyik kutyafajta mentett embereket a hóból a legendák szerint?|Bernáthegyi|Dalmata|Uszkár|Tacskó|A Nagy Szent Bernát-hágóról kapta a nevét.
+Melyik kutyafajta a legkisebb?|Csivava|Mopsz|Tacskó|Puli|Mexikó egyik államáról nevezték el.
+Melyik emlősnek vannak méregsarkantyúi?|A hím kacsacsőrű emlősnek|A sünnek|A vakondnak|A borznak|A hátsó lábán találhatók.
+Kik az öszvér szülei?|Szamárcsődör és lókanca|Lócsődör és szamárkanca|Két szamár|Ló és zebra|A fordított párosításból a szamáröszvér születik.
+Melyik állat a WWF jelképe?|Óriáspanda|Tigris|Elefánt|Jegesmedve|1961 óta szerepel az emblémán.
+Melyik kihalt madár élt Mauritius szigetén?|Dodó|Moa|Óriásalka|Vándorgalamb|A 17. században pusztult ki.
+Melyik kihalt állat volt az elefántok szőrös rokona?|Gyapjas mamut|Kardfogú tigris|Óriáslajhár|Barlangi medve|Utolsó példányai a Vrangel-szigeten éltek.
+Melyik dinoszaurusznak volt három szarva?|Triceratopsz|Tyrannosaurus|Stegosaurus|Velociraptor|Neve is ezt jelenti.
+Melyik dinoszaurusz hátán álltak csontlemezek?|Stegosaurus|Triceratopsz|Brachiosaurus|Tyrannosaurus|Farkán tüskék is voltak.
 `}
 ];

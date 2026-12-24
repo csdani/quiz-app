@@ -199,5 +199,47 @@ Hogy hívják azt a marsi helikoptert, amely 2021-ben először repült?|Ingenui
 Melyik bolygón tart tovább egy nap, mint egy év?|Vénusz|Szaturnusz|Mars|Jupiter|243 földi nap alatt fordul meg, és 225 alatt kerüli meg a Napot.
 Milyen színű a naplemente a Marson?|Kékes|Zöld|Vörös|Lila|A finom por szórja így a fényt.
 Mi volt Neil Armstrong híres mondatának folytatása: „Kis lépés egy embernek…”?|„…hatalmas ugrás az emberiségnek”|„…nagy lépés Amerikának”|„…új kor hajnala”|„…a csillagokig vezet”|1969. július 20-án (amerikai idő szerint) hangzott el.
+`},
+{quiz:`
+Melyik bolygó a Naprendszer legnagyobbja?|Jupiter|Szaturnusz|Neptunusz|Föld|Tömege több mint 300-szorosa a Földének.
+Melyik bolygó a legkisebb a Naprendszerben?|Merkúr|Mars|Vénusz|Uránusz|A Plútó 2006 óta törpebolygó.
+Melyik bolygó a legforróbb a Naprendszerben?|Vénusz|Merkúr|Mars|Jupiter|Sűrű légköre üvegházhatást okoz.
+Melyik bolygót nevezik vörös bolygónak?|Mars|Vénusz|Jupiter|Merkúr|A vas-oxid, vagyis rozsda színezi.
+Melyik bolygó „fekszik az oldalán” forgás közben?|Uránusz|Neptunusz|Szaturnusz|Mars|Tengelye csaknem a pályasíkjában van.
+Mi a Jupiter Nagy Vörös Foltja?|Hatalmas vihar|Vulkán|Kráter|Tenger|A Földnél is nagyobb.
+Miből állnak főként a Szaturnusz gyűrűi?|Jégből és kőből|Gázból|Lávából|Fémből|Rengeteg apró darabból tevődnek össze.
+Hol található a fő kisbolygóöv?|A Mars és a Jupiter között|A Föld és a Mars között|A Szaturnusz és az Uránusz között|A Neptunuszon túl|Legnagyobb égitestje a Ceres.
+Melyik évben sorolták át a Plútót törpebolygóvá?|2006|1999|2010|2015|A Nemzetközi Csillagászati Unió döntött így.
+Mi az a hullócsillag?|Légkörbe érő, felizzó porszem vagy kődarab|Lehulló csillag|Műhold|Üstökös csóvája|Tudományos neve meteor.
+Minek nevezzük a földet érő meteor darabját?|Meteorit|Aszteroida|Kométa|Kráter|A legnagyobb ismert a namíbiai Hoba meteorit.
+Mikor látható a Perseidák meteorraj?|Augusztusban|Januárban|Áprilisban|Novemberben|Szent Lőrinc könnyeinek is hívják.
+Merre mutat az üstökös csóvája?|A Naptól elfelé|A Nap felé|A Föld felé|Mindig felfelé|A napszél fújja el.
+Mi okozza a sarki fényt?|A napszél részecskéi|A Hold fénye|Villámlás|Jégkristályok tükröződése|A Föld mágneses tere a sarkok felé tereli őket.
+Mi a Nap besorolása?|Csillag|Bolygó|Üstökös|Galaxis|Kb. 4,6 milliárd éves.
+Kb. hány éves a Naprendszer?|4,6 milliárd|13,8 milliárd|1 milliárd|65 millió|A világegyetem kora kb. 13,8 milliárd év.
+Kb. hány éves a világegyetem?|13,8 milliárd|4,6 milliárd|1 milliárd|100 milliárd|Az ősrobbanás óta eltelt idő.
+Mivé válik a Nap élete vége felé?|Vörös óriássá, majd fehér törpévé|Fekete lyukká|Neutroncsillaggá|Bolygóvá|Ehhez még kb. 5 milliárd év kell.
+Milyen alakú a Tejútrendszer?|Küllős spirál|Gömb|Szabálytalan|Gyűrű|A Nap az egyik karjához közel kering.
+Mi van a Tejútrendszer középpontjában?|Szupernehéz fekete lyuk|A Nap|Neutroncsillag|Üres tér|Neve Sagittarius A*.
+Mi a pulzár?|Gyorsan forgó neutroncsillag|Lüktető bolygó|Üstökös|Űrszonda|1967-ben Jocelyn Bell fedezte fel az elsőt.
+Mit nevezünk exobolygónak?|Más csillag körül keringő bolygót|A Jupiter holdját|Kihűlt csillagot|Törpebolygót|Több ezret ismerünk.
+Miért mindig ugyanazt az oldalát látjuk a Holdnak?|Keringése és forgása egyforma ideig tart|Nem forog|A Föld árnyéka takarja|Túl messze van|Kötött tengelyforgásnak hívják.
+Mi okozza az évszakokat a Földön?|A forgástengely ferdesége|A Naptól való távolság|A Hold vonzása|A napfoltok|Kb. 23,5 fokos a dőlés.
+Melyik égitest légkörében mozgott az Ingenuity helikopter?|Mars|Vénusz|Titán|Jupiter|Légköre százszor ritkább a földinél.
+Mi volt a neve az Apollo–11 holdkompjának?|Sas (Eagle)|Columbia|Challenger|Discovery|„A Sas leszállt” – jelentette Armstrong.
+Ki maradt Hold körüli pályán az Apollo–11 útján?|Michael Collins|Buzz Aldrin|Neil Armstrong|Jim Lovell|A parancsnoki modult vezette.
+Mit játszott Alan Shepard a Holdon?|Golfot|Teniszt|Focit|Kosárlabdát|Két labdát ütött el 1971-ben.
+Melyik az első űrturista, aki fizetett az útjáért?|Dennis Tito|Charles Simonyi|Richard Branson|Jeff Bezos|2001-ben járt az űrállomáson.
+Melyik magyar űrhajós járt 2025-ben a Nemzetközi Űrállomáson?|Kapu Tibor|Charles Simonyi|Cserényi Gyula|Farkas Bertalan|Az Axiom–4 küldetéssel jutott az űrállomásra.
+Melyik állat volt az első élőlény Föld körüli pályán?|Lajka kutya|Ham csimpánz|Félicette macska|Albert majom|1957-ben, a Szputnyik–2 fedélzetén.
+Mi a neve a NASA Holdra visszatérő programjának?|Artemis|Apollo|Gemini|Orion|Artemisz Apollón ikertestvére.
+Melyik rakéta juttatja fel a SpaceX Dragon űrhajóját?|Falcon 9|Atlas V|Ariane 5|Szojuz|Első fokozata újra leszáll.
+Melyik távcsövet indították 2021 karácsonyán?|James Webb|Hubble|Kepler|Spitzer|Főleg infravörös fényben vizsgálódik.
+Milyen formájúak a James Webb űrtávcső tükörszegmensei?|Hatszögletűek|Kerekek|Négyzetesek|Háromszögűek|18 aranybevonatú darabból áll a főtükör.
+Melyik az első ember alkotta tárgy, amely elhagyta a Naprendszer helioszféráját?|Voyager–1|Pioneer–10|New Horizons|Cassini|Aranylemezt visz a földi hangokkal.
+Mi a szökési sebesség a Földről kb.?|11,2 km/s|1 km/s|100 km/s|300 000 km/s|Ez kb. 40 ezer km/h.
+Mi az a Kármán-vonal?|A világűr hagyományos határa 100 km-en|A Hold pályája|A Mars egyenlítője|Rakétapálya|Kármán Tódor magyar származású tudósról nevezték el.
+Miért lebegnek az űrhajósok az űrállomáson?|Folyamatos szabadesésben vannak|Nincs ott gravitáció|Mágnes emeli őket|Héliummal töltött a ruhájuk|A gravitáció ott is a földinek kb. 90 százaléka.
+Hogyan hívják az orosz űrhajósokat?|Kozmonauta|Asztronauta|Tajkonauta|Argonauta|A kínaiakat tajkonautáknak nevezik.
 `}
 ];

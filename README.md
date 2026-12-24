@@ -1,6 +1,6 @@
 # ⚡ Villám Kvíz
 
-Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos létrehoz egy szobát, a többiek egy 4 betűs kóddal csatlakoznak a saját telefonjukról. A kérdések egy több mint 7000 kérdéses beépített magyar kérdésbankból jönnek, a játékosok által választott témákban.
+Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos létrehoz egy szobát, a többiek egy 4 betűs kóddal csatlakoznak a saját telefonjukról. A kérdések egy közel 10 000 kérdéses beépített magyar kérdésbankból jönnek, a játékosok által választott témákban.
 
 ## Tartalom
 
@@ -16,7 +16,9 @@ Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos l
 ## Funkciók
 
 - **Csatlakozás kóddal:** nem kell regisztrálni, elég egy név és a szoba kódja.
-- **Több mint 7000 kérdés, 16 témában:** többek között filmek, földrajz, zene, sport, tudomány és mitológia.
+- **Közel 10 000 kérdés, 22 témában:** többek között filmek, sorozatok, videójátékok, földrajz, zene, sport, művészet és mitológia.
+- **Ki mit választott:** a kör végén a válaszok mellett látszik a játékosok profilképe, a helyes válasz zölden kiemelve.
+- **Görgetés nélkül:** játék közben a képernyő tartalma a telefon méretéhez igazodik.
 - **Nincs ismétlés:** a host böngészője megjegyzi a feltett kérdéseket, és egy kérdés csak akkor jöhet újra, ha a téma összes kérdése elfogyott.
 - **Magyarázat minden kérdéshez:** a kör végén kiderül a helyes válasz háttere is.
 - **Ingyenes működés:** a Firebase Spark (ingyenes) csomagjában fut, külső API és API-kulcs nélkül.
