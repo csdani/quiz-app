@@ -200,6 +200,13 @@ html body .rev .tile.bad{border-color:#ff6b6b;color:#fff}.rev .tile.bad .sh{font
 .rev .expl{font-size:14.5px;line-height:1.3;padding:6px 12px;margin:4px 0}
 .g .board{display:grid;gap:6px;margin:8px 0 12px}.g .board.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:column}
 .g .board .lb{margin:0;padding:6px 10px;gap:8px;min-width:0}.g .board.two .lb{padding:4px 8px}.g .board.two .av{width:28px;height:28px;font-size:13px}.g .board.two .nm{font-size:15px}.g .board.two .rk{width:14px;font-size:15px}.g .board.two .pts{font-size:17px}
+/* v8: a tartalom a teljes képernyőt kitölti, a fennmaradó helyet a válaszok, témák és sorok kapják */
+#fit>.tile,#fit>.panel,#fit>.rev,#fit>.fill{flex:1 1 auto}
+#fit>.panel,#fit>.rev,#fit>.fill{display:flex;flex-direction:column}
+#fit>.tile{max-height:170px}.rev>*{flex:none}.rev>.tile,.rev>.board{flex:1 1 auto}.rev>.tile{max-height:120px}
+.g .chips.col,.g .chips.col .chip,.fill>.board{flex:1 1 auto}.g .board .lb{max-height:110px}
+.roomy .rev .qq{font-size:25px}html body .roomy .rev .tile{font-size:20px}html body .roomy .rev .tile.ok{font-size:23px}.roomy .rev .tile.ok .tx::before{font-size:14px}.roomy .rev .picks .av{width:38px;height:38px;font-size:17px}.roomy .rev .expl{font-size:17px;padding:9px 14px}.roomy .rev .verdict h2{font-size:32px}
+.g .lobby-code{justify-content:center}.g .crew{flex:1 1 auto;align-content:space-evenly}
 </style>
 
 </head>
@@ -482,15 +489,16 @@ function confetti(N=150){
   let n=0;(function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++n<240)requestAnimationFrame(f);else c.remove()})();
 }
 const logo=()=>`<div class="hero"><h1 class="logo">${[...'Villám'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}<br>${[...'kvíz'].map((c,i)=>`<span style="--i:${i+6}">${c}</span>`).join('')}</h1><p class="sub">Egy kód, mindenki a saját telefonján.</p></div>`;
-// A játékképernyőt a látható magassághoz igazítja: előbb a szabad helyet osztja el, ha kevés, arányosan kicsinyít.
+// A játékképernyőt a látható magassághoz igazítja: a legnagyobb méretet keresi, amely még görgetés nélkül kifér.
 function fit(){
   const f=document.getElementById('fit');if(!f)return;
   const cs=getComputedStyle($app),room=$app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   $app.classList.remove('long');$app.classList.add('mz'); // a beúszó animációk ne számítsanak a magasságba
-  for(let z=1;z>=.55;z-=.03){
-    f.style.zoom=z;f.style.minHeight=Math.floor(room/z)-1+'px';
-    if($app.scrollHeight<=$app.clientHeight+1)break;
-  }
+  // Az eredménynél a két oszlopos állásban a neveknek is el kell férniük, ott a méret helyett a sorok nőnek.
+  const max=G&&G.phase==='reveal'?Math.max(1,$app.clientWidth/400):1.36;
+  const fits=z=>{f.style.zoom=z;f.style.minHeight=Math.floor(room/z)-1+'px';return $app.scrollHeight<=$app.clientHeight+1&&$app.scrollWidth<=$app.clientWidth+1};
+  f.classList.add('roomy'); // magas képernyőn az eredménynél nagyobb betűk
+  if(!fits(max)){f.classList.remove('roomy');for(let z=max;z>=.55&&!fits(z);z-=.03);}
   $app.classList.toggle('long',$app.scrollHeight>$app.clientHeight+1);$app.classList.remove('mz');
 }
 addEventListener('resize',fit);
@@ -526,7 +534,7 @@ function render(){
   let h=`<header class="top">${TEST?'':`<span class="codepill">${esc(code)}</span>`}${TEST?'<span class="testbadge">TESZT</span>':''}${G.round?`<span class="dots ${G.total>5?'many':''}" title="${G.round}/${G.total}. kör">${Array.from({length:G.total},(_,i)=>`<i class="${i+1<G.round||(i+1===G.round&&(G.phase==='reveal'||G.phase==='final'))?'done':i+1===G.round?'cur':''}"></i>`).join('')}</span>`:''}${['topic','question','reveal'].includes(G.phase)?'<button class="chip exit" data-a="askquit">Kilépés</button>':''}</header>`;
   if(err)h+=`<p class="err">${esc(err)}</p>`;
   if(G.phase==='lobby'){
-    h+=`<div class="panel in" style="--i:0"><p class="mu c" style="margin:4px 0 0">Ezt a kódot írják be a többiek</p><div class="codes">${[...code].map((ch,i)=>`<b style="--i:${i}">${esc(ch)}</b>`).join('')}</div><p class="c mu" style="margin:0">${G.total} kör, ${G.timeLimit} mp / kérdés</p></div>
+    h+=`<div class="panel lobby-code in" style="--i:0"><p class="mu c" style="margin:4px 0 0">Ezt a kódot írják be a többiek</p><div class="codes">${[...code].map((ch,i)=>`<b style="--i:${i}">${esc(ch)}</b>`).join('')}</div><p class="c mu" style="margin:0">${G.total} kör, ${G.timeLimit} mp / kérdés</p></div>
     <div class="panel in" style="--i:1"><h3>Játékosok <span class="count">${P.length}</span></h3><div class="crew">${P.map(p=>`<div class="who ${seen.has(p.id)?'':'pop'}">${av(p)}<span>${esc(p.name)}</span>${p.id===G.hostId?'<em>host</em>':''}</div>`).join('')}</div></div>`;
     h+=host?`<button class="in last" style="--i:2" data-a="start">Indítás</button>`:`<p class="c mu last">Várakozás a host indítására…</p>`;
     h+=`<button class="sec in" style="--i:3" data-a="back">← Vissza${host?' (a játék törlődik)':''}</button>`;
@@ -554,7 +562,7 @@ function render(){
     h+=host||stuck?`<button class="last" data-a="next">${G.round>=G.total?'Végeredmény':'Következő kör'}</button>`:`<p class="c mu last">Várakozás a hostra…</p>`;
   }else if(G.phase==='final'){
     const top=[...P].sort((a,b)=>(G.scores[b.id]||0)-(G.scores[a.id]||0))[0];
-    h+=`<div class="winner in"><span class="crown">👑</span>${top?av(top):''}<h1>${top?esc(top.name):''}</h1><p class="mu">nyerte a játékot</p></div><div class="in" style="--i:2">${boardHTML(true)}</div><button class="in last" style="--i:3" data-a="leave">Új játék</button>`;
+    h+=`<div class="winner in"><span class="crown">👑</span>${top?av(top):''}<h1>${top?esc(top.name):''}</h1><p class="mu">nyerte a játékot</p></div><div class="fill in" style="--i:2">${boardHTML(true)}</div><button class="in last" style="--i:3" data-a="leave">Új játék</button>`;
   }
   $app.innerHTML=`<div id="fit">${h}</div>`;fit();
   if(G.phase==='reveal'){if(fresh&&$app.querySelector('.verdict.yes'))confetti(80);const e=$app.querySelector('.gain');if(e)count(e,0,+e.dataset.g,900,'+');setTimeout(flipBoard,1300)}
