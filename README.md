@@ -126,7 +126,7 @@ node tools/check-questions.mjs "Földrajz"   # egy téma, a kérdéseket is kií
 ## Biztonság és korlátok
 
 - A `firebaseConfig` értékei nem titkosak, a böngésző mindenképp megkapja őket. A hozzáférést a `firestore.rules` szabályozza.
-- A szabályok jelenleg minden névtelenül belépett felhasználónak engedik a `games` alatti olvasást és írást. Baráti játékhoz ez elég, de csalás ellen nem véd.
+- Egy játék adatait csak az éri el, aki ismeri a 4 betűs kódot, a játékok listája nem kérhető le. A kód ismeretében viszont bármely belépett játékos írhatja és törölheti a játék adatait. Baráti játékhoz ez elég, de csalás ellen nem véd.
 - A kérdésbank a válaszokkal együtt letölthető a böngészőbe, így aki nagyon akar, puskázhat.
 - A „nincs ismétlés” a host böngészőjéhez kötődik. Másik host vagy törölt böngészőadatok esetén előjöhet korábbi kérdés.
 - A Spark csomagnak napi kerete van (Firestore-olvasás és -írás), baráti játékhoz bőven elég.
