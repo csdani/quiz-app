@@ -89,6 +89,20 @@ A játékosok ezt a címet nyissák meg: https://quiz-app-5769e.web.app
 
 A projekt azonosítója a `.firebaserc` fájlban van. Másik projekthez futtasd a `firebase use --add` parancsot.
 
+### Automatikus élesítés
+
+A `main` ágra feltöltött minden változás magától kikerül az élő oldalra. A munkafolyamat (`.github/workflows/deploy.yml`) előbb ellenőrzi a kérdésbankot, és hiba esetén nem élesít.
+
+```bash
+git add -A
+git commit -m "Mi változott"
+git push
+```
+
+Az állapot a repó **Actions** fülén látszik. A hozzáférési kulcs a GitHub titkai között van (`FIREBASE_SERVICE_ACCOUNT_QUIZ_APP_5769E`), a kódba soha nem kerülhet.
+
+A Firestore-szabályokat ez nem telepíti. Ha a `firestore.rules` változik, futtasd kézzel: `firebase deploy --only firestore:rules`.
+
 ## Helyi kipróbálás
 
 ```bash

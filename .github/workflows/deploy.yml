@@ -1,0 +1,34 @@
+name: Élesítés a Firebase-re
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: firebase-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Kérdésbank ellenőrzése
+        run: node tools/check-questions.mjs
+
+      - name: Weboldal élesítése
+        uses: FirebaseExtended/action-hosting-deploy@7016105df153a71d6026071d18542fd6990a6c83 # v0.12.0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_QUIZ_APP_5769E }}
+          projectId: quiz-app-5769e
+          channelId: live
+          firebaseToolsVersion: 14.11.1
