@@ -115,6 +115,7 @@ input.jig{animation:rainbow2 4s linear infinite,jig .25s}
 .tile.sel{box-shadow:0 2px 0 var(--ink)}
 .testbadge{background:var(--mint);color:var(--ink);font-weight:800;padding:4px 12px;border-radius:99px;animation:wob 2s ease-in-out infinite}
 .top{flex-wrap:wrap}
+html body .chip.exit{width:auto;min-height:40px;margin:0 0 0 auto;padding:6px 14px;font-size:15px;flex:none}
 /* v3: tiszta, egyértelmű gombok */
 button:not(.chip):not(.tile):not(.sec){animation:rainbow 9s linear infinite;border-radius:34px 14px 30px 16px / 18px 30px 16px 32px;rotate:-.8deg}
 button:not(.chip):not(.tile):not(.sec):hover{animation:rainbow 2s linear infinite,jelly .55s}
@@ -183,28 +184,47 @@ html body .tile:nth-of-type(2n){filter:url(#wob3)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,doc as fdoc,collection as fcol,getDoc,setDoc,updateDoc,deleteDoc,getDocs,onSnapshot as fsnap} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {getFirestore,doc as fdoc,collection as fcol,getDoc,setDoc,updateDoc,deleteDoc,getDocs,onSnapshot as fsnap,runTransaction,enableNetwork,disableNetwork} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {TOPICS as BANK,pickQuestion} from "./questions/index.js";
 
 // A beállításokat a Firebase Hosting adja, ezért nem kell őket ide beírni.
-let fs=null;
+let fs=null,fapp=null,linking=null;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const limit=(p,ms)=>Promise.race([p,wait(ms).then(()=>{throw Object.assign(new Error('timeout'),{code:'timeout'})})]);
 async function connect(){
-  const r=await fetch('/__/firebase/init.json');
-  if(!r.ok)throw new Error('init.json: '+r.status);
-  const app=initializeApp(await r.json());
-  fs=getFirestore(app);
-  await signInAnonymously(getAuth(app));
+  if(!fapp){
+    const r=await fetch('/__/firebase/init.json');
+    if(!r.ok)throw new Error('init.json: '+r.status);
+    const a=initializeApp(await r.json());fs=getFirestore(a);fapp=a;
+  }
+  await signInAnonymously(getAuth(fapp));
 }
-const ds=s=>({id:s.id,exists:s.exists(),data:()=>s.data()});
+const link=()=>linking||=limit(connect(),12000).then(()=>{if(TEST)realDb=fdb;else db=fdb},e=>{linking=null;throw e});
+// Zárolt telefon vagy hálózatváltás után a Firestore akár egy percig offline állapotban maradhat. Ez azonnal új kapcsolatot nyit.
+let resetting=null;
+const resetNet=()=>fs?resetting||=(async()=>{try{await limit(disableNetwork(fs),3000)}catch(e){}try{await limit(enableNetwork(fs),3000)}catch(e){}resetting=null})():Promise.resolve();
+// Ismételhető műveletekhez: hiba esetén új kapcsolattal próbálja újra.
+async function retry(fn,onRetry){
+  for(let n=0,t0=Date.now();;n++){
+    try{return await limit(fn(),8000)}catch(e){
+      console.warn(e);
+      if(Date.now()-t0>20000||e.code==='permission-denied')throw e;
+      if(onRetry)onRetry();
+      await wait(Math.min(500*(n+1),3000));await resetNet();
+    }
+  }
+}
+const ds=s=>({id:s.id,exists:s.exists(),cached:s.metadata.fromCache,data:()=>s.data()});
 const fdb={
- doc:p=>{const r=fdoc(fs,p);return{get:async()=>ds(await getDoc(r)),set:d=>setDoc(r,d),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(n,e)=>fsnap(r,x=>n(ds(x)),e)}},
+ doc:p=>{const r=fdoc(fs,p);return{get:async()=>ds(await getDoc(r)),set:d=>setDoc(r,d),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(n,e)=>fsnap(r,{includeMetadataChanges:true},x=>n(ds(x)),e),
+  step:(ok,d)=>runTransaction(fs,async t=>{const x=await t.get(r);if(x.exists()&&ok(x.data()))t.update(r,d)})}},
  collection:p=>{const r=fcol(fs,p);const w=q=>({docs:q.docs.map(ds)});return{get:async()=>w(await getDocs(r)),onSnapshot:(n,e)=>fsnap(r,q=>n(w(q)),e)}}
 };
 
 const $app=document.getElementById('app');
 let TEST=false,realDb=null,ready=false,botRound=0,botTopic=0,gameSeen=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,ME,code=null,G=null,P=[],A=[],T={},unsubs=[],sig='',qStart=0,qKey='',timer=null,genning=0,revealed=0,secret=null,home={rounds:5,time:20},err='',busy=false;
+let db=null,ME,code=null,G=null,P=[],A=[],T={},unsubs=[],sig='',qStart=0,qKey='',timer=null,phaseKey='',stuck=false,stuckT=null,genning=0,revealed=0,home={rounds:5,time:20},err='',busy=false;
 const mem={};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
 try{ME=JSON.parse(ls.get('qz_me'))}catch(e){}
@@ -213,127 +233,193 @@ const TOPICS=Object.keys(BANK);
 let tcKey='',tcList=[];
 function topicChoices(){const k=code+':'+G.round;if(tcKey!==k){tcKey=k;tcList=[...TOPICS].sort(()=>Math.random()-.5).slice(0,4)}return tcList}
 const gdoc=()=>db.doc('games/'+code);
-const isHost=()=>G&&G.hostId===ME.id;
+// Ha a host kilépett, a legrégebben csatlakozott játékos veszi át a szerepét.
+const isHost=()=>!!G&&(G.hostId===ME.id||(P.length>0&&!P.some(p=>p.id===G.hostId)&&P[0].id===ME.id));
+// A soron következő témaválasztó: aki kilépett, azt átugorja.
+function pickerId(){
+  const seq=[...G.order,...P.map(p=>p.id).filter(id=>!G.order.includes(id))];
+  for(let i=0;i<seq.length;i++){const id=seq[(G.round-1+i)%seq.length];if(P.some(p=>p.id===id))return id}
+  return null;
+}
+// A helyes válasz a játék adatai között utazik, hogy a host kiesése után más is lezárhassa a kört. Csak a véletlen meglátás ellen véd.
+const seal=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
+const unseal=()=>{try{return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(G.sealed),c=>c.charCodeAt(0))))}catch(e){return{correct:-1,expl:''}}};
 const myAns=()=>A.find(a=>a.id===ME.id&&a.round===G.round);
 
+const NOLINK='Nem sikerült csatlakozni a szerverhez. Ellenőrizd az internetet, és próbáld újra.',NETERR='Megszakadt a kapcsolat, újracsatlakozom…';
 (async()=>{
-  const t=setTimeout(()=>{if(!db){ready=true;err='Nem sikerült csatlakozni a szerverhez. Próbáld újra később.';render()}},10000);
-  try{await connect();db=fdb}catch(e){console.error(e);err='Nem sikerült csatlakozni a szerverhez. Próbáld újra később.'}
-  clearTimeout(t);
-  if(db)err='';ready=true;
-  render();
-  const saved=ls.get('qz_code');if(db&&saved){const s=await db.doc('games/'+saved).get().catch(()=>null);if(s&&s.exists&&s.data().phase!=='final')enter(saved)}
+  try{await retry(link)}catch(e){console.error(e);err=NOLINK}
+  ready=true;render();
+  // Félbeszakadt játék folytatása, ha közben a játékos nem kezdett másikba.
+  const saved=ls.get('qz_code');if(!db||!saved||TEST)return;
+  try{
+    const s=await db.doc('games/'+saved).get();if(!s.exists)return;
+    const g=s.data();if(g.phase==='final'||Date.now()-g.created>6*3600e3)return;
+    const ps=await db.collection(`games/${saved}/players`).get();
+    if(ps.docs.some(d=>d.id===ME.id)&&!code&&!busy&&!TEST)enter(saved);
+  }catch(e){}
 })();
+let hiddenAt=0;
+function wake(){if(code&&!TEST&&navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(Date.now()-hiddenAt>3000)resetNet();
+  wake();
+});
+// Játék közben 5 másodpercenként újrapróbálja, ha az adatok nem a szerverről jönnek.
+let offline=false;
+setInterval(()=>{if(!code||TEST||!offline||document.hidden)return;err=NETERR;render();resetNet()},5000);
+addEventListener('online',resetNet);
+addEventListener('pageshow',e=>{if(e.persisted)resetNet()});
 
 function pickCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
-async function create(){
-  if(!db){err='Nincs kapcsolat a szerverrel. Próbáld a tesztüzemet.';return render()}
-  const name=document.getElementById('nm').value.trim();if(!name){err='Add meg a neved.';return render()}
-  ME.name=name;ls.set('qz_me',JSON.stringify(ME));
-  let c=pickCode();
-  try{
-    for(let i=0;i<5;i++){const s=await db.doc('games/'+c).get();if(!s.exists)break;c=pickCode()}
-    await db.doc('games/'+c).set({hostId:ME.id,total:home.rounds,timeLimit:home.time,phase:'lobby',round:0,order:[],scores:{},gains:{},correct:-1,created:Date.now()});
-    await db.doc(`games/${c}/players/${ME.id}`).set({name,joined:Date.now(),photo:ME.photo||''});
-    err='';enter(c);
-  }catch(e){err='Nem sikerült létrehozni a játékot.';render()}
+// Amíg egy létrehozás vagy belépés fut, a gombok nem indíthatnak másikat.
+function setBusy(b,label){
+  busy=b;$app.querySelectorAll('[data-a=create],[data-a=join],[data-a=test]').forEach(x=>{x.disabled=b;if(!x.dataset.l)x.dataset.l=x.textContent});
+  $app.querySelectorAll('[data-l]').forEach(x=>x.textContent=b&&x.dataset.a===b?label:x.dataset.l);
 }
-async function join(){
-  if(!db){err='Nincs kapcsolat a szerverrel. Próbáld a tesztüzemet.';return render()}
-  const name=document.getElementById('nm').value.trim(),c=document.getElementById('cd').value.trim().toUpperCase();
-  if(!name||c.length!==4){err='Add meg a neved és a 4 betűs kódot.';return render()}
-  ME.name=name;ls.set('qz_me',JSON.stringify(ME));
-  try{
-    const s=await db.doc('games/'+c).get();
-    if(!s.exists){err='Nincs ilyen játék.';return render()}
-    const ps=await db.collection(`games/${c}/players`).get();
-    const known=ps.docs.some(d=>d.id===ME.id);
-    if(s.data().phase!=='lobby'&&!known){err='Ez a játék már elindult.';return render()}
-    await db.doc(`games/${c}/players/${ME.id}`).set({name,joined:Date.now(),photo:ME.photo||''});
-    err='';enter(c);
-  }catch(e){err='Nem sikerült csatlakozni.';render()}
+async function opening(kind,label,failed,fn){
+  if(busy||code)return;
+  err='';render();setBusy(kind,label);
+  const again=()=>{if(busy)setBusy(kind,'Újrapróbálom…')};
+  let c=null;
+  try{await retry(link,again);c=await fn(again)}
+  catch(e){console.error(e);err=`${failed} Ellenőrizd az internetet, és próbáld újra. (${e.code||'hiba'})`}
+  setBusy(false);
+  if(c)enter(c);else render();
 }
-function enter(c){
-  code=c;gameSeen=false;ls.set('qz_code',c);
-  try{secret=JSON.parse(ls.get('qz_secret_'+c))}catch(e){}
-  const on=(q,f)=>unsubs.push(q.onSnapshot(f,e=>{err='Kapcsolati hiba.';render()}));
-  on(db.doc('games/'+c),s=>{G=s.exists?s.data():null;if(G)gameSeen=true;after()});
+function takeName(){const n=document.getElementById('nm').value.trim();if(n){ME.name=n;saveMe()}return n}
+function create(){
+  const name=takeName();if(!name){err='Add meg a neved.';return render()}
+  return opening('create','Létrehozás…','Nem sikerült létrehozni a játékot.',async again=>{
+    let c=pickCode();
+    for(let i=0;i<5&&(await retry(()=>db.doc('games/'+c).get(),again)).exists;i++)c=pickCode();
+    const g={hostId:ME.id,total:home.rounds,timeLimit:home.time,phase:'lobby',round:0,order:[],scores:{},gains:{},correct:-1,created:Date.now()},me={name,joined:Date.now(),photo:ME.photo||''};
+    await retry(()=>db.doc('games/'+c).set(g),again);
+    await retry(()=>db.doc(`games/${c}/players/${ME.id}`).set(me),again);
+    return c;
+  });
+}
+function join(){
+  const name=takeName(),c=document.getElementById('cd').value.normalize('NFD').toUpperCase().replace(/[^A-Z]/g,'');
+  if(!name||c.length!==4){err=name?'A kód 4 betűből áll, nézd meg újra.':'Add meg a neved.';return render()}
+  return opening('join','Csatlakozás…','Nem sikerült csatlakozni.',async again=>{
+    const s=await retry(()=>db.doc('games/'+c).get(),again);
+    if(!s.exists){err=`Nincs ${c} kódú játék.`;return null}
+    const g=s.data(),ps=await retry(()=>db.collection(`games/${c}/players`).get(),again),old=ps.docs.find(d=>d.id===ME.id);
+    if(g.phase!=='lobby'&&!old&&!g.order.includes(ME.id)){err='Ez a játék már elindult.';return null}
+    const me={name,joined:old?old.data().joined:Date.now(),photo:ME.photo||''};
+    await retry(()=>db.doc(`games/${c}/players/${ME.id}`).set(me),again);
+    return c;
+  });
+}
+function reset(){
+  unsubs.forEach(u=>u());unsubs=[];gameSeen=false;G=null;P=[];A=[];T={};sig='';phaseKey='';stuck=false;offline=false;
+  clearTimeout(timer);timer=null;clearTimeout(stuckT);genning=0;revealed=0;botRound=0;botTopic=0;
+}
+function enter(c){reset();code=c;ls.set('qz_code',c);wake();listen(c);render()}
+function listen(c){
+  unsubs.forEach(u=>u());unsubs=[];let dead=false;
+  const on=(q,f)=>unsubs.push(q.onSnapshot(s=>{if(code!==c||dead)return;f(s)},e=>{
+    if(code!==c||dead)return;console.error(e);dead=true;offline=true;err=NETERR;render();
+    setTimeout(()=>{if(code===c)listen(c)},2500);
+  }));
+  on(db.doc('games/'+c),s=>{
+    offline=!!s.cached;if(!offline&&err===NETERR)err='';
+    if(!s.exists){if(s.cached)return;const m=gameSeen?'A játékot lezárták.':'Ez a játék már nem létezik.';leave();err=m;render();return}
+    G=s.data();gameSeen=true;after();
+  });
   on(db.collection(`games/${c}/players`),s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.joined-b.joined);after()});
   on(db.collection(`games/${c}/answers`),s=>{A=s.docs.map(d=>d.data());after()});
   on(db.collection(`games/${c}/topics`),s=>{T={};s.docs.forEach(d=>T[d.id]=d.data());after()});
 }
-function leave(){gameSeen=false;if(TEST){TEST=false;db=realDb}botRound=0;botTopic=0;unsubs.forEach(u=>u());unsubs=[];ls.set('qz_code','');code=null;G=null;P=[];A=[];T={};sig='';clearTimeout(timer);timer=null;genning=0;revealed=0;render()}
-function after(){if(code&&!G&&gameSeen){leave();err='A host megszüntette a játékot.';render();return}hostTick();botTick();render()}
+function leave(){reset();if(TEST){TEST=false;db=realDb}ls.set('qz_code','');code=null;err='';render()}
+function after(){if(!G)return;tick();botTick();render()}
 
-// ---- host logic ----
-function hostTick(){
-  if(!G||!isHost())return;
-  if(G.phase==='topic'&&T[G.round]&&genning!==G.round){genning=G.round;generate(T[G.round].text)}
-  if(G.phase==='question'){
-    if(!timer&&revealed!==G.round){timer=setTimeout(()=>{timer=null;reveal()},(G.timeLimit+3)*1000)}
-    if(P.length&&A.filter(a=>a.round===G.round).length>=P.length)reveal();
+// ---- a játék léptetése ----
+// Alapesetben a host léptet. Ha nem reagál (zárolt telefon, elment a net), kis késéssel a többiek sorban átveszik.
+// A step() csak akkor ír, ha a játék még ugyanabban a körben és szakaszban van, így egy lépés nem futhat le kétszer.
+const lag=()=>isHost()?0:4000+2000*Math.max(0,P.filter(p=>p.id!==G.hostId&&!p.id.startsWith('bot_')).findIndex(p=>p.id===ME.id));
+const step=(phase,round,patch)=>{const d=gdoc();return retry(()=>d.step(g=>g.phase===phase&&g.round===round,patch))};
+const allIn=()=>P.length>0&&P.every(p=>A.some(a=>a.id===p.id&&a.round===G.round));
+function later(ms,f){const k=phaseKey,c=code;return setTimeout(()=>{if(code===c&&phaseKey===k)f()},ms)}
+function tick(){
+  const k=G.phase+'|'+G.round;
+  if(k!==phaseKey){
+    phaseKey=k;stuck=false;clearTimeout(timer);clearTimeout(stuckT);
+    stuckT=later(25000,()=>{stuck=true;render()});
+    if(G.phase==='question')timer=later((G.timeLimit+3)*1000+lag(),reveal);
   }
+  if(G.phase==='topic'&&!T[G.round])genning=0;
+  if(G.phase==='topic'&&T[G.round]&&genning!==G.round){const r=genning=G.round;later(lag(),()=>T[r]?generate(T[r].text):genning=0)}
+  if(G.phase==='question'&&allIn()&&revealed!==G.round){if(isHost())reveal();else later(lag(),reveal)}
 }
 // A már feltett kérdések kulcsai témánként, hogy a következő játékokban se jöjjenek újra.
 const usedMap=()=>{try{return JSON.parse(ls.get('qz_used'))||{}}catch(e){return{}}};
 async function generate(topic){
-  const r0=G.round;
+  const r0=G.round,c=code,d=db;
   try{
     if(!TOPICS.includes(topic))topic=TOPICS[Math.floor(Math.random()*TOPICS.length)];
-    const all=usedMap(),used=all[topic]||(all[topic]=[]);
-    const r=await pickQuestion(topic,used);
+    const all=usedMap(),used=all[topic]||(all[topic]=[]),asked=G.asked||[];
+    asked.forEach(a=>{const[t,k]=a.split('|');if(t===topic&&!used.includes(k))used.push(k)});
+    const r=await limit(pickQuestion(topic,used),15000);
+    if(code!==c||G.phase!=='topic'||G.round!==r0)return;
     ls.set('qz_used',JSON.stringify(all));
     const ans=r.options[r.correctIndex];
     const opts=[...r.options];
     for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
-    secret={round:r0,correct:opts.indexOf(ans),expl:r.explanation};
-    ls.set('qz_secret_'+code,JSON.stringify(secret));
-    await gdoc().update({phase:'question',qid:r0,q:r.question,options:opts,correct:-1,topic,err:''});
+    await step('topic',r0,{phase:'question',qid:r0,q:r.question,options:opts,correct:-1,topic,err:'',sealed:seal({correct:opts.indexOf(ans),expl:r.explanation}),asked:[...asked,topic+'|'+used.at(-1)]});
   }catch(e){
-    console.error(e);genning=0;
-    await db.doc(`games/${code}/topics/${r0}`).delete().catch(()=>{});
-    await gdoc().update({phase:'topic',err:'Nem sikerült betölteni a kérdést, válassz újra témát.'}).catch(()=>{});
+    console.error(e);if(code!==c)return;genning=0;
+    await d.doc(`games/${c}/topics/${r0}`).delete().catch(()=>{});
+    if(code===c)await step('topic',r0,{err:'Nem sikerült betölteni a kérdést, válassz újra témát.'}).catch(()=>{});
   }
 }
 async function reveal(){
   if(!G||G.phase!=='question'||revealed===G.round)return;
-  revealed=G.round;clearTimeout(timer);timer=null;
-  const cor=secret&&secret.round===G.round?secret.correct:-1;
+  const r=revealed=G.round,{correct:cor,expl}=unseal();
   const scores={...G.scores},gains={};
   P.forEach(p=>{
-    const a=A.find(x=>x.id===p.id&&x.round===G.round);
+    const a=A.find(x=>x.id===p.id&&x.round===r);
     const g=a&&a.choice===cor?Math.round(1000*(0.5+0.5*Math.max(0,1-a.secs/G.timeLimit))):0;
     gains[p.id]=g;scores[p.id]=(scores[p.id]||0)+g;
   });
-  await gdoc().update({phase:'reveal',correct:cor,scores,gains,expl:(secret&&secret.round===G.round?secret.expl:'')||''});
+  try{await step('question',r,{phase:'reveal',correct:cor,scores,gains,expl:expl||''})}
+  catch(e){console.error(e);if(revealed===r){revealed=0;later(3000,reveal)}}
 }
-async function back(){
-  const c=code,d=db,host=isHost();
-  unsubs.forEach(u=>u());unsubs=[];
-  try{
-    if(host){
-      await d.doc('games/'+c).delete();
-      for(const col of ['players','answers','topics']){const q=await d.collection(`games/${c}/${col}`).get();q.docs.forEach(x=>d.doc(`games/${c}/${col}/${x.id}`).delete().catch(()=>{}))}
-    }else await d.doc(`games/${c}/players/${ME.id}`).delete();
-  }catch(e){}
+async function wipe(d,c){
+  await retry(()=>d.doc('games/'+c).delete());
+  for(const col of ['players','answers','topics']){const q=await d.collection(`games/${c}/${col}`).get();q.docs.forEach(x=>d.doc(`games/${c}/${col}/${x.id}`).delete().catch(()=>{}))}
+}
+// Kilépés: a váróteremből a host kilépése törli a játékot, futó játék viszont a többieknek megy tovább.
+function quit(){
+  if(!code)return;
+  const c=code,d=db,all=!TEST&&((G&&G.phase==='lobby'&&isHost())||(P.length===1&&P[0].id===ME.id)),test=TEST;
   leave();
+  if(!test)(all?wipe(d,c):retry(()=>d.doc(`games/${c}/players/${ME.id}`).delete())).catch(e=>console.error(e));
 }
-async function startGame(){
-  const order=P.map(p=>p.id).sort(()=>Math.random()-.5);
-  await gdoc().update({phase:'topic',round:1,order});
+function askQuit(){
+  const c=code,m=document.createElement('div');m.className='modal';
+  const next=isHost()&&P.find(p=>p.id!==ME.id);
+  m.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><h2 class="c">Kilépsz a játékból?</h2><p class="mu c">${TEST?'A próbajáték véget ér.':P.length>1?`A többiek nélküled folytatják.${next?` A host szerepét ${esc(next.name)} veszi át.`:''} Ezzel a kóddal visszatérhetsz: ${esc(c)}.`:'Nincs más játékos, ezért a játék törlődik.'}</p><button data-m="stay">Maradok</button><button class="sec" data-m="go">Kilépek</button></div>`;
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==m)return;m.remove();if(b&&b.dataset.m==='go'&&code===c)quit()});
 }
-async function nextRound(){
-  if(G.round>=G.total)await gdoc().update({phase:'final'});
-  else await gdoc().update({phase:'topic',round:G.round+1,err:''});
+// Gombnyomásra induló írás: ha végleg nem sikerül, kiírja, és újra lehet próbálni.
+async function act(f){
+  const c=code;if(err)err='';
+  try{await f()}catch(e){console.error(e);if(code===c){err='Nem sikerült elküldeni, próbáld újra.';render()}}
 }
-async function sendTopic(txt){
-  txt=(txt||'').trim();if(!txt)return;
-  await db.doc(`games/${code}/topics/${G.round}`).set({text:txt.slice(0,60),by:ME.id});
+const startGame=()=>act(()=>step('lobby',0,{phase:'topic',round:1,order:P.map(p=>p.id).sort(()=>Math.random()-.5)}));
+const nextRound=()=>act(()=>step('reveal',G.round,G.round>=G.total?{phase:'final'}:{phase:'topic',round:G.round+1,err:''}));
+function sendTopic(txt){
+  if(!txt||T[G.round])return;
+  const d=db.doc(`games/${code}/topics/${G.round}`);return act(()=>retry(()=>d.set({text:txt,by:ME.id})));
 }
-async function answer(i){
+function answer(i){
   if(myAns()||elapsed()>=G.timeLimit)return;
-  const secs=Math.min(G.timeLimit,elapsed());
-  await db.doc(`games/${code}/answers/${G.round}_${ME.id}`).set({round:G.round,id:ME.id,choice:i,secs});
+  const d=db.doc(`games/${code}/answers/${G.round}_${ME.id}`),a={round:G.round,id:ME.id,choice:i,secs:Math.min(G.timeLimit,elapsed())};
+  return act(()=>retry(()=>d.set(a)));
 }
 const elapsed=()=>(Date.now()-qStart)/1000;
 
@@ -344,7 +430,7 @@ const hue=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return h};
 const av=p=>`<span class="av" style="--h:${hue(p.id)}">${okPhoto(p.photo)?`<img src="${p.photo}" alt="">`:esc((p.name||'?').trim().charAt(0).toUpperCase())}</span>`;
 let seen=new Set(),scr='',homeDone=false;
 const oldScore=id=>(G.scores[id]||0)-((G.phase==='reveal'&&G.gains&&G.gains[id])||0);
-function count(el,a,b,ms=800,pre=''){if(RM||a===b){el.textContent=pre+b;return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/ms);el.textContent=pre+Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
+function count(el,a,b,ms=800,pre=''){if(RM||a===b){el.textContent=pre+b;return}const t0=performance.now();(function f(t){const k=Math.max(0,Math.min(1,(t-t0)/ms));el.textContent=pre+Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
 function rowsHTML(nw){
   const f=id=>nw?(G.scores[id]||0):oldScore(id);
   return [...P].sort((a,b)=>f(b.id)-f(a.id)).map((p,i)=>{const o=G.phase==='final'?0:oldScore(p.id);return `<div class="lb ${p.id===ME.id?'me':''}" data-id="${esc(p.id)}"><span class="rk">${i+1}</span>${av(p)}<span class="nm">${esc(p.name)}</span><span class="pts" data-o="${o}" data-v="${G.scores[p.id]||0}">${o}</span></div>`}).join('');
@@ -368,23 +454,24 @@ function confetti(N=150){
 const logo=()=>`<div class="hero"><h1 class="logo">${[...'Villám'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}<br>${[...'kvíz'].map((c,i)=>`<span style="--i:${i+6}">${c}</span>`).join('')}</h1><p class="sub">Egy kód, mindenki a saját telefonján.</p></div>`;
 function render(){
   if(!ready){$app.className='';$app.innerHTML=logo()+`<div class="panel c">${err?`<p class="err">${esc(err)}</p>`:'<div class="spin"></div><p class="mu">Kapcsolódás…</p>'}</div>`;return}
-  if(!code||!G){
+  if(code&&!G){$app.className='';sig='';$app.innerHTML=logo()+`<div class="panel c"><div class="spin"></div><p class="mu">${esc(err||'Belépés a játékba…')}</p><button class="sec" data-a="leave">Mégse</button></div>`;return}
+  if(!code){
     if(document.getElementById('nm')&&sig==='home'){const e=document.getElementById('er');if(e)e.textContent=err;return}
     sig='home';$app.className=(scr!==''||!homeDone)?'fresh':'';scr='';homeDone=true;
-    $app.innerHTML=logo()+`<div class="panel in" style="--i:5"><div class="merow"><div class="avbtn" id="myav" data-a="avatar" role="button" tabindex="0" aria-label="Profilkép">${myAvHTML()}</div><input id="nm" placeholder="A neved" maxlength="20" autocomplete="off" value="${esc(ME.name)}"></div><p class="err" id="er">${esc(err)}</p></div>
+    $app.innerHTML=logo()+`<div class="panel in" style="--i:5"><div class="merow"><div class="avbtn" id="myav" data-a="avatar" role="button" tabindex="0" aria-label="Profilkép">${myAvHTML()}</div><input id="nm" placeholder="A neved" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(ME.name)}"></div><p class="err" id="er">${esc(err)}</p></div>
     <div class="panel in" style="--i:6"><h3>Új játék</h3><p class="mu" style="margin:0">Körök száma</p><div class="chips">${[3,5,8,10].map(n=>`<button class="chip ${home.rounds===n?'on':''}" data-a="r" data-v="${n}">${n}</button>`).join('')}</div>
     <p class="mu" style="margin:0">Idő egy kérdésre (mp)</p><div class="chips">${[15,20,30,45].map(n=>`<button class="chip ${home.time===n?'on':''}" data-a="t" data-v="${n}">${n}</button>`).join('')}</div>
     <button data-a="create">Játék létrehozása</button><button class="sec" data-a="test">🧪 Tesztüzem: egyedül próbálom</button></div>
-    <div class="panel in" style="--i:7"><h3>Van kódod?</h3><input id="cd" placeholder="ABCD" maxlength="4" autocomplete="off" style="text-transform:uppercase;letter-spacing:8px;text-align:center;font-weight:800"><button class="sec" data-a="join">Belépés</button></div>`;
+    <div class="panel in" style="--i:7"><h3>Van kódod?</h3><input id="cd" placeholder="ABCD" maxlength="7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase;letter-spacing:8px;text-align:center;font-weight:800"><button class="sec" data-a="join">Belépés</button></div>`;
     return;
   }
   const mine=myAns(),host=isHost();
   const k=G.phase+'|'+G.round+'|'+G.qid;
   if(G.phase==='question'&&qKey!==k){qKey=k;qStart=Date.now()}
-  const s=[G.phase,G.round,P.length,mine?mine.choice:'-',A.filter(a=>a.round===G.round).length,JSON.stringify(G.scores),Object.keys(T).length,G.err||'',err].join('|');
+  const s=[G.phase,G.round,P.length,mine?mine.choice:'-',A.filter(a=>a.round===G.round).length,JSON.stringify(G.scores),Object.keys(T).length,G.err||'',err,host,G.phase==='topic'?pickerId():'',stuck].join('|');
   if(s===sig)return;sig=s;
   const sk=G.phase+'|'+G.round,fresh=sk!==scr;scr=sk;$app.className=fresh?'fresh':'';
-  let h=`<header class="top"><span class="codepill">${esc(code)}</span>${TEST?'<span class="testbadge">TESZT</span>':''}${G.round?`<span class="dots" title="${G.round}/${G.total}. kör">${Array.from({length:G.total},(_,i)=>`<i class="${i+1<G.round||(i+1===G.round&&(G.phase==='reveal'||G.phase==='final'))?'done':i+1===G.round?'cur':''}"></i>`).join('')}</span>`:''}</header>`;
+  let h=`<header class="top"><span class="codepill">${esc(code)}</span>${TEST?'<span class="testbadge">TESZT</span>':''}${G.round?`<span class="dots" title="${G.round}/${G.total}. kör">${Array.from({length:G.total},(_,i)=>`<i class="${i+1<G.round||(i+1===G.round&&(G.phase==='reveal'||G.phase==='final'))?'done':i+1===G.round?'cur':''}"></i>`).join('')}</span>`:''}${['topic','question','reveal'].includes(G.phase)?'<button class="chip exit" data-a="askquit">Kilépés</button>':''}</header>`;
   if(err)h+=`<p class="err">${esc(err)}</p>`;
   if(G.phase==='lobby'){
     h+=`<div class="panel in" style="--i:0"><p class="mu c" style="margin:4px 0 0">Ezt a kódot írják be a többiek</p><div class="codes">${[...code].map((ch,i)=>`<b style="--i:${i}">${esc(ch)}</b>`).join('')}</div><p class="c mu" style="margin:0">${G.total} kör, ${G.timeLimit} mp / kérdés</p></div>
@@ -392,12 +479,14 @@ function render(){
     h+=host?`<button class="in" style="--i:2" data-a="start">Indítás</button>`:`<p class="c mu">Várakozás a host indítására…</p>`;
     h+=`<button class="sec in" style="--i:3" data-a="back">← Vissza${host?' (a játék törlődik)':''}</button>`;
   }else if(G.phase==='topic'){
-    const picker=G.order[(G.round-1)%G.order.length],pn=(P.find(p=>p.id===picker)||{}).name||'valaki';
-    if(picker===ME.id){
+    const picker=pickerId(),pn=(P.find(p=>p.id===picker)||{}).name||'valaki';
+    if(T[G.round]){
+      h+=`<div class="wait in"><div class="dots3"><i></i><i></i><i></i></div><h2>${esc(T[G.round].text)}</h2><p class="mu">Jön a kérdés…</p></div>`;
+    }else if(picker===ME.id){
       h+=`<div class="panel in" style="--i:0"><h2>Te jössz! Miről legyen a kérdés?</h2><div class="chips col">${topicChoices().map(t=>`<button class="chip" data-a="topic2" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div><button class="sec" data-a="more">🎲 Másik négy téma</button></div>`;
     }else h+=`<div class="wait in"><div class="dots3"><i></i><i></i><i></i></div><h2>${esc(pn)} témát választ</h2></div>`;
     if(G.err)h+=`<p class="err c">${esc(G.err)}</p>`;
-    if(host&&picker!==ME.id)h+=`<button class="sec" data-a="rand">Véletlen téma, ha elakad</button>`;
+    if((host||stuck)&&picker!==ME.id&&!T[G.round])h+=`<button class="sec" data-a="rand">Véletlen téma, ha elakad</button>`;
   }else if(G.phase==='question'){
     const got=A.filter(a=>a.round===G.round).length;
     h+=`<div class="qtop"><span class="topic">${esc(G.topic)}</span><div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle id="rg" class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="sec"></b></div></div><h2 class="qq in">${esc(G.q)}</h2>`;
@@ -410,7 +499,7 @@ function render(){
     h+=`<div class="verdict ${ok?'yes':'no'}"><h2>${mine?(ok?'Helyes!':'Nem talált'):'Lejárt az idő'}</h2>${ok?`<span class="gain" data-g="${g}">+0</span>`:''}</div>`;
     h+=G.expl?`<p class="expl">💡 ${esc(G.expl)}</p>`:'';
     h+=`<div class="panel"><h3>Állás</h3><div id="lb">${rowsHTML(false)}</div></div>`;
-    h+=host?`<button data-a="next">${G.round>=G.total?'Végeredmény':'Következő kör'}</button>`:`<p class="c mu">Várakozás a hostra…</p>`;
+    h+=host||stuck?`<button data-a="next">${G.round>=G.total?'Végeredmény':'Következő kör'}</button>`:`<p class="c mu">Várakozás a hostra…</p>`;
   }else if(G.phase==='final'){
     const top=[...P].sort((a,b)=>(G.scores[b.id]||0)-(G.scores[a.id]||0))[0];
     h+=`<div class="winner in"><span class="crown">👑</span>${top?av(top):''}<h1>${top?esc(top.name):''}</h1><p class="mu">nyerte a játékot</p></div><div class="panel in" style="--i:2"><div id="lb">${rowsHTML(true)}</div></div><button class="in" style="--i:3" data-a="leave">Új játék</button>`;
@@ -439,14 +528,14 @@ function makeMem(){
   const notify=p=>subs.forEach(x=>{if(x.m(p))setTimeout(x.run,0)});
   const sub=(m,run)=>{const x={m,run};subs.push(x);setTimeout(run,0);return()=>{const i=subs.indexOf(x);if(i>=0)subs.splice(i,1)}};
   return{
-    doc:p=>({get:async()=>sd(p),set:async d=>{data.set(p,structuredClone(d));notify(p)},update:async d=>{data.set(p,{...(data.get(p)||{}),...structuredClone(d)});notify(p)},delete:async()=>{data.delete(p);notify(p)},onSnapshot:n=>sub(x=>x===p,()=>n(sd(p)))}),
+    doc:p=>({get:async()=>sd(p),set:async d=>{data.set(p,structuredClone(d));notify(p)},update:async d=>{data.set(p,{...(data.get(p)||{}),...structuredClone(d)});notify(p)},delete:async()=>{data.delete(p);notify(p)},step:async(ok,d)=>{if(data.has(p)&&ok(data.get(p))){data.set(p,{...data.get(p),...structuredClone(d)});notify(p)}},onSnapshot:n=>sub(x=>x===p,()=>n(sd(p)))}),
     collection:c=>({get:async()=>({docs:cd(c)}),onSnapshot:n=>sub(x=>par(x)===c,()=>n({docs:cd(c)}))})
   };
 }
 async function startTest(){
   const n=document.getElementById('nm');ME.name=(n&&n.value.trim())||'Te';ls.set('qz_me',JSON.stringify(ME));
   if(!TEST)realDb=db;
-  TEST=true;db=makeMem();botRound=0;botTopic=0;genning=0;revealed=0;
+  TEST=true;db=makeMem();
   await db.doc('games/TEST').set({hostId:ME.id,total:home.rounds,timeLimit:home.time,phase:'lobby',round:0,order:[],scores:{},gains:{},correct:-1,created:Date.now()});
   const bots=['Robi','Panni','Gergő'];
   await db.doc(`games/TEST/players/${ME.id}`).set({name:ME.name,joined:1,photo:ME.photo||''});
@@ -456,8 +545,8 @@ async function startTest(){
 function botTick(){
   if(!TEST||!G)return;
   if(G.phase==='topic'){
-    const pk=G.order[(G.round-1)%G.order.length],r=G.round;
-    if(pk.startsWith('bot_')&&botTopic!==r&&!T[r]){botTopic=r;setTimeout(()=>{if(TEST&&G&&G.round===r&&G.phase==='topic')db.doc(`games/TEST/topics/${r}`).set({text:TOPICS[Math.floor(Math.random()*TOPICS.length)],by:pk})},1800)}
+    const pk=pickerId(),r=G.round;
+    if(pk&&pk.startsWith('bot_')&&botTopic!==r&&!T[r]){botTopic=r;setTimeout(()=>{if(TEST&&G&&G.round===r&&G.phase==='topic')db.doc(`games/TEST/topics/${r}`).set({text:TOPICS[Math.floor(Math.random()*TOPICS.length)],by:pk})},1800)}
   }
   if(G.phase==='question'&&botRound!==G.round){
     botRound=G.round;const r=G.round,lim=G.timeLimit;
@@ -465,7 +554,7 @@ function botTick(){
       const ms=(1.5+Math.random()*Math.min(lim-4,12))*1000;
       setTimeout(()=>{
         if(!TEST||!G||G.round!==r||G.phase!=='question')return;
-        const cor=secret?secret.correct:0,c=Math.random()<.6?cor:[0,1,2,3].filter(x=>x!==cor)[Math.floor(Math.random()*3)];
+        const cor=unseal().correct,c=Math.random()<.6?cor:[0,1,2,3].filter(x=>x!==cor)[Math.floor(Math.random()*3)];
         db.doc(`games/TEST/answers/${r}_${p.id}`).set({round:r,id:p.id,choice:c,secs:ms/1000});
       },ms);
     });
@@ -524,7 +613,8 @@ $app.addEventListener('click',e=>{
   if(a==='r'||a==='t'){if(a==='r')home.rounds=+v;else home.time=+v;b.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b))}
   else if(a==='create')create();
   else if(a==='avatar')openAvatar();
-  else if(a==='back')back();
+  else if(a==='back')quit();
+  else if(a==='askquit')askQuit();
   else if(a==='test')startTest();
   else if(a==='join')join();
   else if(a==='start')startGame();

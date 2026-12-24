@@ -21,6 +21,7 @@ Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos l
 - **Magyarázat minden kérdéshez:** a kör végén kiderül a helyes válasz háttere is.
 - **Ingyenes működés:** a Firebase Spark (ingyenes) csomagjában fut, külső API és API-kulcs nélkül.
 - **Profilkép:** szelfi, a telefonon lévő kép vagy választható figura.
+- **Kilépés bármikor:** futó játékból is ki lehet lépni, a többiek folytatják. A kóddal vissza lehet térni.
 - **Tesztüzem:** egyedül is kipróbálható három gépi játékossal.
 
 ## Így zajlik egy játék
@@ -56,7 +57,7 @@ games/{kód}/topics/{kör}       a választott témák
 games/{kód}/answers/{kör}_{id} a válaszok
 ```
 
-A játékot a host böngészője vezérli: az választja ki a kérdést, méri az időt és számolja a pontokat. **A host oldalának ezért végig nyitva kell maradnia.**
+A játékot a host böngészője vezérli: az választja ki a kérdést, méri az időt és számolja a pontokat. Ha kilép vagy nem reagál, a többi játékos böngészője átveszi a szerepét.
 
 ## Telepítés Firebase-re
 
@@ -142,9 +143,10 @@ node tools/check-questions.mjs "Földrajz"   # egy téma, a kérdéseket is kií
 - A `firebaseConfig` értékei nem titkosak, a böngésző mindenképp megkapja őket. A hozzáférést a `firestore.rules` szabályozza.
 - Egy játék adatait csak az éri el, aki ismeri a 4 betűs kódot, a játékok listája nem kérhető le. A kód ismeretében viszont bármely belépett játékos írhatja és törölheti a játék adatait. Baráti játékhoz ez elég, de csalás ellen nem véd.
 - A kérdésbank a válaszokkal együtt letölthető a böngészőbe, így aki nagyon akar, puskázhat.
+- A futó kérdés helyes válasza kódolva a játék adatai között van, hogy a host kiesése után más is lezárhassa a kört. Ez a véletlen meglátás ellen véd, a szándékos puskázás ellen nem.
 - A „nincs ismétlés” a host böngészőjéhez kötődik. Másik host vagy törölt böngészőadatok esetén előjöhet korábbi kérdés.
 - A Spark csomagnak napi kerete van (Firestore-olvasás és -írás), baráti játékhoz bőven elég.
-- Csak az a játék törlődik az adatbázisból, amelyet a host a váróteremben a Vissza gombbal bezár. A lejátszott játékok megmaradnak.
+- Csak az a játék törlődik az adatbázisból, amelyet a host a váróteremben a Vissza gombbal bezár, vagy amelyből játék közben mindenki kilép. A lejátszott játékok megmaradnak.
 - A kérdésbank kézzel összeállított adatokból készül. Ha hibás választ találsz, a témafájlban egy sor javítása elég.
 
 ## Hibaelhárítás
@@ -154,4 +156,5 @@ node tools/check-questions.mjs "Földrajz"   # egy téma, a kérdéseket is kií
 | „Nem sikerült csatlakozni a szerverhez” | Van-e webalkalmazás a Firebase-projektben, be van-e kapcsolva az Anonymous bejelentkezés, és a Firebase Hosting címéről nyitottad-e meg az oldalt |
 | „Nem sikerült létrehozni a játékot” | Létezik-e a Firestore-adatbázis, és kikerültek-e a szabályok (`firebase deploy --only firestore:rules`) |
 | „Nem sikerült betölteni a kérdést” | Kikerült-e a `public/questions/` mappa, és van-e internetkapcsolat |
-| Megállt a játék | Nyitva van-e még a host oldala |
+| Megállt a játék | Ha a host telefonja nem reagál, a többiek néhány másodperc múlva átveszik a léptetést, 25 másodperc után pedig náluk is megjelenik a továbblépő gomb |
+| „Megszakadt a kapcsolat, újracsatlakozom…” | Van-e internet a telefonon. A játék 5 másodpercenként magától újrapróbálja |
