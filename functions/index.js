@@ -10,7 +10,8 @@ async function ask(model, prompt) {
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {"content-type": "application/json", "x-api-key": KEY.value(), "anthropic-version": "2023-06-01"},
-    body: JSON.stringify({model, max_tokens: 600, messages: [{role: "user", content: prompt}]}),
+    // A gondolkodás alapból be van kapcsolva, és a max_tokens keretéből fogy, ezért kell a tartalék.
+    body: JSON.stringify({model, max_tokens: 4000, output_config: {effort: "low"}, messages: [{role: "user", content: prompt}]}),
   });
   if (!r.ok) throw new HttpsError("internal", "API hiba: " + r.status);
   const j = await r.json();

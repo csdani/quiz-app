@@ -126,6 +126,7 @@ button.sec:hover{animation:jelly .55s}button.sec:active{transform:translate(5px,
 .chip.on::before{content:"✓ "}
 .chips.col{flex-direction:column;flex-wrap:nowrap;gap:12px}
 .chips.col .chip{width:100%;flex:none;text-align:left;font-size:18px;padding:14px 18px;overflow-wrap:anywhere}
+.chips:not(.col) .chip{white-space:nowrap;padding-inline:8px}
 /* v4: még bolondosabb gombok */
 button:not(.chip):not(.tile),button.sec{position:relative;padding:18px 24px}
 button:not(.chip):not(.tile):not(.sec),button.sec{border-radius:48px 12px 42px 14px / 20px 42px 14px 46px;rotate:-1.6deg}
@@ -184,11 +185,15 @@ import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.1
 import {getFirestore,doc as fdoc,collection as fcol,getDoc,setDoc,updateDoc,deleteDoc,getDocs,onSnapshot as fsnap} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
 
-// >>> IDE MÁSOLD A FIREBASE WEBAPP BEÁLLÍTÁSAIDAT <<<
-const firebaseConfig={apiKey:"IDE",authDomain:"IDE",projectId:"IDE",appId:"IDE"};
-
-const app=initializeApp(firebaseConfig),fs=getFirestore(app),fn=getFunctions(app,"europe-west1");
-const gen=httpsCallable(fn,"generateQuestion");
+// A beállításokat a Firebase Hosting adja, ezért nem kell őket ide beírni.
+let fs=null,gen=null;
+async function connect(){
+  const r=await fetch('/__/firebase/init.json');
+  if(!r.ok)throw new Error('init.json: '+r.status);
+  const app=initializeApp(await r.json());
+  fs=getFirestore(app);gen=httpsCallable(getFunctions(app,"europe-west1"),"generateQuestion");
+  await signInAnonymously(getAuth(app));
+}
 const ds=s=>({id:s.id,exists:s.exists(),data:()=>s.data()});
 const fdb={
  doc:p=>{const r=fdoc(fs,p);return{get:async()=>ds(await getDoc(r)),set:d=>setDoc(r,d),update:d=>updateDoc(r,d),delete:()=>deleteDoc(r),onSnapshot:(n,e)=>fsnap(r,x=>n(ds(x)),e)}},
@@ -212,7 +217,7 @@ const myAns=()=>A.find(a=>a.id===ME.id&&a.round===G.round);
 
 (async()=>{
   const t=setTimeout(()=>{if(!db){ready=true;err='Nem sikerült csatlakozni a szerverhez. Próbáld újra később.';render()}},10000);
-  try{await signInAnonymously(getAuth(app));db=fdb}catch(e){console.error(e)}
+  try{await connect();db=fdb}catch(e){console.error(e);err='Nem sikerült csatlakozni a szerverhez. Próbáld újra később.'}
   clearTimeout(t);
   if(db)err='';ready=true;
   render();

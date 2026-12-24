@@ -126,6 +126,7 @@ button.sec:hover{animation:jelly .55s}button.sec:active{transform:translate(5px,
 .chip.on::before{content:"✓ "}
 .chips.col{flex-direction:column;flex-wrap:nowrap;gap:12px}
 .chips.col .chip{width:100%;flex:none;text-align:left;font-size:18px;padding:14px 18px;overflow-wrap:anywhere}
+.chips:not(.col) .chip{white-space:nowrap;padding-inline:8px}
 /* v4: még bolondosabb gombok */
 button:not(.chip):not(.tile),button.sec{position:relative;padding:18px 24px}
 button:not(.chip):not(.tile):not(.sec),button.sec{border-radius:48px 12px 42px 14px / 20px 42px 14px 46px;rotate:-1.6deg}

@@ -41,6 +41,7 @@ Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos l
 | `functions/index.js` | A `generateQuestion` Cloud Function: elkészíti és ellenőrzi a kérdést |
 | `functions/package.json` | A Cloud Function függőségei (Node 22) |
 | `firestore.rules` | Az adatbázis hozzáférési szabályai |
+| `.firebaserc` | A Firebase-projekt azonosítója |
 | `firebase.json` | A Hosting, a Firestore és a Functions beállításai |
 | `claude-artifact/kviz.html` | A Claude-ban futó próbaváltozat, a Firebase-re nem kerül ki |
 
@@ -70,7 +71,8 @@ A [Firebase Console](https://console.firebase.google.com)-ban:
 1. **Authentication → Sign-in method:** kapcsold be az **Anonymous** bejelentkezést.
 2. **Firestore Database:** hozd létre az adatbázist production módban.
 3. **Project settings → Your apps:** adj hozzá egy webalkalmazást.
-4. A kapott értékeket írd be a `public/index.html` `firebaseConfig` sorába, az `IDE` szövegek helyére.
+
+A webalkalmazás beállításait (`firebaseConfig`) nem kell bemásolni: a játék induláskor a Firebase Hostingtól kéri le őket, ezért a repóban sincsenek benne.
 
 ### 2. Telepítés
 
@@ -79,13 +81,14 @@ A repó gyökeréből:
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase use --add                                  # válaszd ki a projektet
 firebase functions:secrets:set ANTHROPIC_API_KEY    # illeszd be a kulcsot
 cd functions && npm install && cd ..
 firebase deploy
 ```
 
-A végén kapott `https://<projekt>.web.app` címet nyissák meg a játékosok.
+A játékosok ezt a címet nyissák meg: https://quiz-app-5769e.web.app
+
+A projekt azonosítója a `.firebaserc` fájlban van. Másik projekthez futtasd a `firebase use --add` parancsot.
 
 ## Helyi kipróbálás
 
@@ -93,7 +96,7 @@ A végén kapott `https://<projekt>.web.app` címet nyissák meg a játékosok.
 firebase serve --only hosting
 ```
 
-Ez csak a felületet futtatja helyben, az adatbázis és a Cloud Function a Firebase-en marad. Kérdést ezért csak akkor kapsz, ha a `firebaseConfig` ki van töltve, és a function már telepítve van. Ez a tesztüzemre is igaz.
+Ez csak a felületet futtatja helyben, az adatbázis és a Cloud Function a Firebase-en marad. Kérdést ezért csak akkor kapsz, ha a function már telepítve van. Ez a tesztüzemre is igaz.
 
 ## Testreszabás
 
@@ -118,7 +121,7 @@ Ez csak a felületet futtatja helyben, az adatbázis és a Cloud Function a Fire
 
 | Jelenség | Mit nézz meg |
 | --- | --- |
-| „Nem sikerült csatlakozni a szerverhez” | Ki van-e töltve a `firebaseConfig`, és be van-e kapcsolva az Anonymous bejelentkezés |
+| „Nem sikerült csatlakozni a szerverhez” | Van-e webalkalmazás a Firebase-projektben, be van-e kapcsolva az Anonymous bejelentkezés, és a Firebase Hosting címéről nyitottad-e meg az oldalt |
 | „Nem sikerült létrehozni a játékot” | Létezik-e a Firestore-adatbázis, és kikerültek-e a szabályok (`firebase deploy --only firestore:rules`) |
 | „A kérdés készítése nem sikerült” | A function naplója (`firebase functions:log`), az API-kulcs és az Anthropic-egyenleg |
 | Megállt a játék | Nyitva van-e még a host oldala |
