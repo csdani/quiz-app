@@ -1,6 +1,6 @@
 # ⚡ Villám Kvíz
 
-Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos létrehoz egy szobát, a többiek egy 4 betűs kóddal csatlakoznak a saját telefonjukról. A kérdéseket a Claude készíti a játékosok által választott témákban, közvetlenül a kör előtt.
+Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos létrehoz egy szobát, a többiek egy 4 betűs kóddal csatlakoznak a saját telefonjukról. A kérdések egy több mint 7000 kérdéses beépített magyar kérdésbankból jönnek, a játékosok által választott témákban.
 
 ## Tartalom
 
@@ -16,9 +16,10 @@ Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos l
 ## Funkciók
 
 - **Csatlakozás kóddal:** nem kell regisztrálni, elég egy név és a szoba kódja.
-- **Friss kérdések:** nincs előre megírt kérdésbank, minden kérdés a kör témájához készül.
-- **Ellenőrzött válaszok:** egy második modell a hivatalos válasz ismerete nélkül is megoldja a kérdést. Ha nem ugyanarra jut, vagy bizonytalan, új kérdés készül.
-- **Kevesebb ismétlés:** a host böngészője megjegyzi a korábbi kérdéseket, és a legutóbbi 60-at elküldi, hogy a modell kerülje őket.
+- **Több mint 7000 kérdés, 16 témában:** többek között filmek, földrajz, zene, sport, tudomány és mitológia.
+- **Nincs ismétlés:** a host böngészője megjegyzi a feltett kérdéseket, és egy kérdés csak akkor jöhet újra, ha a téma összes kérdése elfogyott.
+- **Magyarázat minden kérdéshez:** a kör végén kiderül a helyes válasz háttere is.
+- **Ingyenes működés:** a Firebase Spark (ingyenes) csomagjában fut, külső API és API-kulcs nélkül.
 - **Profilkép:** szelfi, a telefonon lévő kép vagy választható figura.
 - **Tesztüzem:** egyedül is kipróbálható három gépi játékossal.
 
@@ -26,7 +27,7 @@ Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos l
 
 1. A host beállítja a körök számát (3, 5, 8 vagy 10) és a válaszidőt (15, 20, 30 vagy 45 másodperc), majd létrehozza a szobát.
 2. A többiek beírják a nevüket és a kódot. Az indítás után új játékos már nem léphet be.
-3. Minden körben más játékos ad témát: beír egyet, vagy választ négy véletlenszerű közül.
+3. A játékosok felváltva választanak témát négy véletlenszerű közül. Ha egyik sem tetszik, kérhetnek másik négyet.
 4. Mindenki ugyanarra a kérdésre válaszol, négy lehetőség közül.
 5. A kör végén megjelenik a helyes válasz, egy rövid magyarázat és az állás. A következő kört a host indítja.
 6. Az utolsó kör után jön a végeredmény.
@@ -38,12 +39,13 @@ Magyar nyelvű, többjátékos kvízjáték böngészőben. Az egyik játékos l
 | Fájl | Szerepe |
 | --- | --- |
 | `public/index.html` | A teljes kliens egy fájlban: HTML, CSS és JavaScript, build lépés nélkül |
-| `functions/index.js` | A `generateQuestion` Cloud Function: elkészíti és ellenőrzi a kérdést |
-| `functions/package.json` | A Cloud Function függőségei (Node 22) |
+| `public/questions/index.js` | A kérdésválasztó: az adatokból kérdéseket készít, és kizárja az ismétlést |
+| `public/questions/*.js` | A kérdésbank adatai, témánként egy fájl |
+| `tools/check-questions.mjs` | A kérdésbank automatikus ellenőrzése |
 | `firestore.rules` | Az adatbázis hozzáférési szabályai |
 | `.firebaserc` | A Firebase-projekt azonosítója |
-| `firebase.json` | A Hosting, a Firestore és a Functions beállításai |
-| `claude-artifact/kviz.html` | A Claude-ban futó próbaváltozat, a Firebase-re nem kerül ki |
+| `firebase.json` | A Hosting és a Firestore beállításai |
+| `claude-artifact/kviz.html` | A Claude-ban futó próbaváltozat, amely élőben készíti a kérdéseket. A Firebase-re nem kerül ki |
 
 A játékosok névtelen Firebase-bejelentkezést kapnak. A játék állapota a Firestore-ban van, a kliensek valós időben követik:
 
@@ -54,15 +56,14 @@ games/{kód}/topics/{kör}       a választott témák
 games/{kód}/answers/{kör}_{id} a válaszok
 ```
 
-A játékot a host böngészője vezérli: az kéri le a kérdést, méri az időt és számolja a pontokat. **A host oldalának ezért végig nyitva kell maradnia.**
+A játékot a host böngészője vezérli: az választja ki a kérdést, méri az időt és számolja a pontokat. **A host oldalának ezért végig nyitva kell maradnia.**
 
 ## Telepítés Firebase-re
 
 ### Amire szükség van
 
-- Node.js 22 és npm
-- egy Firebase-projekt **Blaze** csomagban (a Cloud Function miatt kell)
-- egy Anthropic API-kulcs: https://console.anthropic.com
+- Node.js és npm
+- egy Firebase-projekt, az ingyenes **Spark** csomag elég
 
 ### 1. A Firebase-projekt beállítása
 
@@ -81,8 +82,6 @@ A repó gyökeréből:
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase functions:secrets:set ANTHROPIC_API_KEY    # illeszd be a kulcsot
-cd functions && npm install && cd ..
 firebase deploy
 ```
 
@@ -96,26 +95,43 @@ A projekt azonosítója a `.firebaserc` fájlban van. Másik projekthez futtasd 
 firebase serve --only hosting
 ```
 
-Ez csak a felületet futtatja helyben, az adatbázis és a Cloud Function a Firebase-en marad. Kérdést ezért csak akkor kapsz, ha a function már telepítve van. Ez a tesztüzemre is igaz.
+A felület és a kérdésbank helyben fut, az adatbázis a Firebase-en marad. A tesztüzem adatbázis nélkül is működik.
 
 ## Testreszabás
 
 | Mit | Hol |
 | --- | --- |
-| Felajánlott témák | `TOPICS` a `public/index.html`-ben |
-| Választható körszám és válaszidő | a kezdőképernyő `render()` részében |
-| A kérdést készítő és ellenőrző modell | `GEN_MODEL` és `VERIFY_MODEL` a `functions/index.js`-ben |
-| A kérdések stílusa és szabályai | a promptok a `functions/index.js`-ben |
-| Régió (`europe-west1`) | a `functions/index.js`-ben **és** a `public/index.html`-ben, mindkettőben ugyanaz legyen |
+| Kérdések | a `public/questions/` mappa témafájljai |
+| Témák listája | `TOPICS` a `public/questions/index.js`-ben |
+| Választható körszám és válaszidő | a kezdőképernyő `render()` részében a `public/index.html`-ben |
+
+### Kérdések bővítése
+
+Minden témafájl adatblokkokból áll. Az oszlopokat `|` választja el.
+
+- **Kész kérdés (`quiz`):** `Kérdés|helyes|rossz|rossz|rossz|magyarázat`
+- **Táblázat (`rows` + `ask`):** egy sor egy tény, például `Magyarország|Budapest`. Az `ask` mondja meg, milyen kérdések készüljenek belőle: `[kérdés, a válasz oszlopa, magyarázat]`. A `{0}` az első oszlop értéke, az `{a0}` ugyanez névelővel.
+- **Sorrend (`order`):** „melyik a legnagyobb / legkorábbi” típusú kérdések egy számoszlopból. A `gap` vagy a `ratio` adja meg a legkisebb különbséget két válasz között.
+- **Szomszédok (`neighbors`):** országok és szomszédaik.
+
+A rossz válaszok ugyanabból az oszlopból kerülnek ki. Ha egy kérdésre több sor is helyes válasz, azok nem jelennek meg rossz válaszként.
+
+Módosítás után futtasd az ellenőrzést:
+
+```bash
+node tools/check-questions.mjs              # minden téma
+node tools/check-questions.mjs "Földrajz"   # egy téma, a kérdéseket is kiírja
+```
 
 ## Biztonság és korlátok
 
-- **Az Anthropic API-kulcs soha ne kerüljön a repóba.** A Firebase Secret Managerben van a helye, a böngészőbe nem jut el.
 - A `firebaseConfig` értékei nem titkosak, a böngésző mindenképp megkapja őket. A hozzáférést a `firestore.rules` szabályozza.
 - A szabályok jelenleg minden névtelenül belépett felhasználónak engedik a `games` alatti olvasást és írást. Baráti játékhoz ez elég, de csalás ellen nem véd.
-- A Cloud Functiont bármelyik látogató meghívhatja, és minden kérdés legalább két API-hívás. Érdemes költségkeretet beállítani az Anthropic és a Google Cloud felületén is.
+- A kérdésbank a válaszokkal együtt letölthető a böngészőbe, így aki nagyon akar, puskázhat.
+- A „nincs ismétlés” a host böngészőjéhez kötődik. Másik host vagy törölt böngészőadatok esetén előjöhet korábbi kérdés.
+- A Spark csomagnak napi kerete van (Firestore-olvasás és -írás), baráti játékhoz bőven elég.
 - Csak az a játék törlődik az adatbázisból, amelyet a host a váróteremben a Vissza gombbal bezár. A lejátszott játékok megmaradnak.
-- A kétlépcsős ellenőrzés csökkenti a hibás kérdések esélyét, de nem zárja ki.
+- A kérdésbank kézzel összeállított adatokból készül. Ha hibás választ találsz, a témafájlban egy sor javítása elég.
 
 ## Hibaelhárítás
 
@@ -123,5 +139,5 @@ Ez csak a felületet futtatja helyben, az adatbázis és a Cloud Function a Fire
 | --- | --- |
 | „Nem sikerült csatlakozni a szerverhez” | Van-e webalkalmazás a Firebase-projektben, be van-e kapcsolva az Anonymous bejelentkezés, és a Firebase Hosting címéről nyitottad-e meg az oldalt |
 | „Nem sikerült létrehozni a játékot” | Létezik-e a Firestore-adatbázis, és kikerültek-e a szabályok (`firebase deploy --only firestore:rules`) |
-| „A kérdés készítése nem sikerült” | A function naplója (`firebase functions:log`), az API-kulcs és az Anthropic-egyenleg |
+| „Nem sikerült betölteni a kérdést” | Kikerült-e a `public/questions/` mappa, és van-e internetkapcsolat |
 | Megállt a játék | Nyitva van-e még a host oldala |

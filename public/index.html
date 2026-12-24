@@ -127,6 +127,7 @@ button.sec:hover{animation:jelly .55s}button.sec:active{transform:translate(5px,
 .chips.col{flex-direction:column;flex-wrap:nowrap;gap:12px}
 .chips.col .chip{width:100%;flex:none;text-align:left;font-size:18px;padding:14px 18px;overflow-wrap:anywhere}
 .chips:not(.col) .chip{white-space:nowrap;padding-inline:8px}
+.qq{overflow-wrap:anywhere;hyphens:auto}
 /* v4: még bolondosabb gombok */
 button:not(.chip):not(.tile),button.sec{position:relative;padding:18px 24px}
 button:not(.chip):not(.tile):not(.sec),button.sec{border-radius:48px 12px 42px 14px / 20px 42px 14px 46px;rotate:-1.6deg}
@@ -183,15 +184,15 @@ html body .tile:nth-of-type(2n){filter:url(#wob3)}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,doc as fdoc,collection as fcol,getDoc,setDoc,updateDoc,deleteDoc,getDocs,onSnapshot as fsnap} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+import {TOPICS as BANK,pickQuestion} from "./questions/index.js";
 
 // A beállításokat a Firebase Hosting adja, ezért nem kell őket ide beírni.
-let fs=null,gen=null;
+let fs=null;
 async function connect(){
   const r=await fetch('/__/firebase/init.json');
   if(!r.ok)throw new Error('init.json: '+r.status);
   const app=initializeApp(await r.json());
-  fs=getFirestore(app);gen=httpsCallable(getFunctions(app,"europe-west1"),"generateQuestion");
+  fs=getFirestore(app);
   await signInAnonymously(getAuth(app));
 }
 const ds=s=>({id:s.id,exists:s.exists(),data:()=>s.data()});
@@ -203,12 +204,12 @@ const fdb={
 const $app=document.getElementById('app');
 let TEST=false,realDb=null,ready=false,botRound=0,botTopic=0,gameSeen=false;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,sample=null,ME,code=null,G=null,P=[],A=[],T={},unsubs=[],sig='',qStart=0,qKey='',timer=null,genning=0,revealed=0,secret=null,used=[],home={rounds:5,time:20},err='',busy=false;
+let db=null,ME,code=null,G=null,P=[],A=[],T={},unsubs=[],sig='',qStart=0,qKey='',timer=null,genning=0,revealed=0,secret=null,home={rounds:5,time:20},err='',busy=false;
 const mem={};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){mem[k]=v}}};
 try{ME=JSON.parse(ls.get('qz_me'))}catch(e){}
 if(!ME||!ME.id){ME={id:Math.random().toString(36).slice(2,10),name:''};ls.set('qz_me',JSON.stringify(ME))}
-const TOPICS=['Filmek','Földrajz','Állatok','Magyar történelem','Zene','Tudomány','Étel és ital','Sport','Világtörténelem','Irodalom','Űrkutatás','Technika','Mesék és mondák','Mitológia','Autók','Nyelvek'];
+const TOPICS=Object.keys(BANK);
 let tcKey='',tcList=[];
 function topicChoices(){const k=code+':'+G.round;if(tcKey!==k){tcKey=k;tcList=[...TOPICS].sort(()=>Math.random()-.5).slice(0,4)}return tcList}
 const gdoc=()=>db.doc('games/'+code);
@@ -273,32 +274,25 @@ function hostTick(){
     if(P.length&&A.filter(a=>a.round===G.round).length>=P.length)reveal();
   }
 }
-const histList=()=>{try{return JSON.parse(ls.get('qz_hist')||'[]')}catch(e){return[]}};
-const rememberQ=q=>{try{ls.set('qz_hist',JSON.stringify(histList().concat(q).slice(-200)))}catch(e){}};
-async function makeQuestion(topic,d,seed,usedList){
-  const hist=histList().concat(usedList).slice(-60);
-  return (await gen({topic,difficulty:d,seed,used:hist})).data;
-}
+// A már feltett kérdések kulcsai témánként, hogy a következő játékokban se jöjjenek újra.
+const usedMap=()=>{try{return JSON.parse(ls.get('qz_used'))||{}}catch(e){return{}}};
 async function generate(topic){
   const r0=G.round;
   try{
-    await gdoc().update({phase:'generating',err:''});
-    const seed=Math.floor(Math.random()*1000);
-    const d=['könnyű','közepes','közepes','nehezebb'][seed%4];
-    let r;
-    for(let i=0;i<3&&!r;i++){try{r=await makeQuestion(topic,d,seed+i,used)}catch(e){console.error(e)}}
-    if(!r)throw new Error('bad');
-    used.push(r.question);rememberQ(r.question);
+    if(!TOPICS.includes(topic))topic=TOPICS[Math.floor(Math.random()*TOPICS.length)];
+    const all=usedMap(),used=all[topic]||(all[topic]=[]);
+    const r=await pickQuestion(topic,used);
+    ls.set('qz_used',JSON.stringify(all));
     const ans=r.options[r.correctIndex];
-    const opts=r.options.map(o=>String(o));
+    const opts=[...r.options];
     for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
-    secret={round:r0,correct:opts.indexOf(String(ans)),expl:String(r.explanation||'').slice(0,300)};
+    secret={round:r0,correct:opts.indexOf(ans),expl:r.explanation};
     ls.set('qz_secret_'+code,JSON.stringify(secret));
-    await gdoc().update({phase:'question',qid:r0,q:String(r.question),options:opts,correct:-1,topic});
+    await gdoc().update({phase:'question',qid:r0,q:r.question,options:opts,correct:-1,topic,err:''});
   }catch(e){
-    genning=0;
-    await gdoc().update({phase:'topic',err:'A kérdés készítése nem sikerült, válassz újra témát.'}).catch(()=>{});
+    console.error(e);genning=0;
     await db.doc(`games/${code}/topics/${r0}`).delete().catch(()=>{});
+    await gdoc().update({phase:'topic',err:'Nem sikerült betölteni a kérdést, válassz újra témát.'}).catch(()=>{});
   }
 }
 async function reveal(){
@@ -400,12 +394,10 @@ function render(){
   }else if(G.phase==='topic'){
     const picker=G.order[(G.round-1)%G.order.length],pn=(P.find(p=>p.id===picker)||{}).name||'valaki';
     if(picker===ME.id){
-      h+=`<div class="panel in" style="--i:0"><h2>Te jössz! Miről legyen a kérdés?</h2><input id="tp" placeholder="Írj be egy témát…" maxlength="60" autocomplete="off"><button data-a="topic">Küldés</button><p class="mu" style="margin:14px 0 8px">Vagy válassz egyet:</p><div class="chips col">${topicChoices().map(t=>`<button class="chip" data-a="topic2" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+      h+=`<div class="panel in" style="--i:0"><h2>Te jössz! Miről legyen a kérdés?</h2><div class="chips col">${topicChoices().map(t=>`<button class="chip" data-a="topic2" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div><button class="sec" data-a="more">🎲 Másik négy téma</button></div>`;
     }else h+=`<div class="wait in"><div class="dots3"><i></i><i></i><i></i></div><h2>${esc(pn)} témát választ</h2></div>`;
     if(G.err)h+=`<p class="err c">${esc(G.err)}</p>`;
     if(host&&picker!==ME.id)h+=`<button class="sec" data-a="rand">Véletlen téma, ha elakad</button>`;
-  }else if(G.phase==='generating'){
-    h+=`<div class="wait in"><div class="orb"></div><h2>Készül a kérdés</h2><p class="mu">Téma: ${esc((T[G.round]||{}).text||'')}</p></div>`;
   }else if(G.phase==='question'){
     const got=A.filter(a=>a.round===G.round).length;
     h+=`<div class="qtop"><span class="topic">${esc(G.topic)}</span><div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle id="rg" class="fg" cx="50" cy="50" r="44" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="sec"></b></div></div><h2 class="qq in">${esc(G.q)}</h2>`;
@@ -454,7 +446,7 @@ function makeMem(){
 async function startTest(){
   const n=document.getElementById('nm');ME.name=(n&&n.value.trim())||'Te';ls.set('qz_me',JSON.stringify(ME));
   if(!TEST)realDb=db;
-  TEST=true;db=makeMem();botRound=0;botTopic=0;genning=0;revealed=0;used=[];
+  TEST=true;db=makeMem();botRound=0;botTopic=0;genning=0;revealed=0;
   await db.doc('games/TEST').set({hostId:ME.id,total:home.rounds,timeLimit:home.time,phase:'lobby',round:0,order:[],scores:{},gains:{},correct:-1,created:Date.now()});
   const bots=['Robi','Panni','Gergő'];
   await db.doc(`games/TEST/players/${ME.id}`).set({name:ME.name,joined:1,photo:ME.photo||''});
@@ -536,7 +528,7 @@ $app.addEventListener('click',e=>{
   else if(a==='test')startTest();
   else if(a==='join')join();
   else if(a==='start')startGame();
-  else if(a==='topic')sendTopic(document.getElementById('tp').value);
+  else if(a==='more'){tcKey='';sig='';render()}
   else if(a==='topic2')sendTopic(v);
   else if(a==='rand')sendTopic(TOPICS[Math.floor(Math.random()*TOPICS.length)]);
   else if(a==='ans')answer(+v);
