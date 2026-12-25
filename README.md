@@ -158,5 +158,6 @@ node tools/check-questions.mjs "Földrajz"   # egy téma, a kérdéseket is kií
 | „Nem sikerült csatlakozni a szerverhez” | Van-e webalkalmazás a Firebase-projektben, be van-e kapcsolva az Anonymous bejelentkezés, és a Firebase Hosting címéről nyitottad-e meg az oldalt |
 | „Nem sikerült létrehozni a játékot” | Létezik-e a Firestore-adatbázis, és kikerültek-e a szabályok (`firebase deploy --only firestore:rules`) |
 | „Nem sikerült betölteni a kérdést” | Kikerült-e a `public/questions/` mappa, és van-e internetkapcsolat |
-| Megállt a játék | Ha a host telefonja nem reagál, a többiek néhány másodperc múlva átveszik a léptetést, 25 másodperc után pedig náluk is megjelenik a továbblépő gomb |
-| „Megszakadt a kapcsolat, újracsatlakozom…” | Van-e internet a telefonon. A játék 5 másodpercenként magától újrapróbálja |
+| Megállt a játék | Ha a host telefonja nem reagál, a többiek néhány másodperc múlva átveszik a léptetést. Ha egy telefonon elnémul az élő kapcsolat, a játék külön kéréssel pár másodperc alatt felzárkózik. 25 másodperc után pedig náluk is megjelenik a továbblépő gomb |
+| „Megszakadt a kapcsolat, újracsatlakozom…” | Van-e internet a telefonon. A játék magától újrapróbálja |
+| Fekete a kamera képe | A böngészőnek legyen kameraengedélye, és a játék Safariban vagy Chrome-ban fusson, ne üzenetküldő appon belül. Kép a telefonról is választható |

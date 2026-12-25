@@ -166,7 +166,7 @@ html body .tile:nth-of-type(2n){filter:url(#wob3)}
 .modal{position:fixed;inset:0;z-index:30;background:rgba(10,4,30,.7);display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
 .sheet{width:100%;max-width:480px;max-height:92vh;overflow-y:auto;background:#1d0c45;border:3px solid var(--sun);border-bottom:0;border-radius:30px 30px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px));animation:rise .35s cubic-bezier(.2,.9,.2,1) both}
 .pv{width:132px;height:132px;margin:14px auto;border-radius:50%;display:grid;place-items:center;font:800 56px "Bricolage Grotesque",sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--sun),var(--pink),var(--blue));border:5px solid var(--paper);box-shadow:0 0 0 4px var(--ink),0 0 40px var(--pink)}
-.pv img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.pv img,.pv video{width:100%;height:100%;object-fit:cover;border-radius:50%}.pv video{transform:scaleX(-1)}.pv:has(video){width:220px;height:220px}
 .emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0 14px}
 .emo{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:28px;background:rgba(255,255,255,.1);cursor:pointer;border:3px solid transparent}.emo:active{scale:.9}
 .emo.on{border-color:var(--sun);background:rgba(255,210,63,.25)}
@@ -235,11 +235,22 @@ async function connect(){
     const a=initializeApp(await r.json());fs=getFirestore(a);fapp=a;
   }
   await signInAnonymously(getAuth(fapp));
+  lite||=openLite().catch(e=>{console.warn(e);lite=null});
 }
+// Második, egyszerű kéréseken alapuló kapcsolat. Az élő figyelés telefonon néha hibaüzenet nélkül elnémul, ez olyankor is működik.
+let lite=null;
+async function openLite(){const m=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-lite.js");return{...m,db:m.getFirestore(fapp)}}
 const link=()=>linking||=limit(connect(),12000).then(()=>{if(TEST)realDb=fdb;else db=fdb},e=>{linking=null;throw e});
 // Zárolt telefon vagy hálózatváltás után a Firestore akár egy percig offline állapotban maradhat. Ez azonnal új kapcsolatot nyit.
-let resetting=null;
-const resetNet=()=>fs?resetting||=(async()=>{try{await limit(disableNetwork(fs),3000)}catch(e){}try{await limit(enableNetwork(fs),3000)}catch(e){}resetting=null})():Promise.resolve();
+// Játék közben egyre ritkábban próbálkozik, mert lassú neten a túl gyakori újranyitás maga akadályozná meg a csatlakozást.
+let resetting=null,lastReset=0,resetGap=8000;
+function resetNet(force){
+  if(!fs)return Promise.resolve();
+  if(resetting)return resetting;
+  if(!force&&code&&Date.now()-lastReset<resetGap)return Promise.resolve();
+  lastReset=Date.now();resetGap=Math.min(resetGap*1.5,30000);
+  return resetting=(async()=>{try{await limit(disableNetwork(fs),3000)}catch(e){}try{await limit(enableNetwork(fs),3000)}catch(e){}resetting=null})();
+}
 // Ismételhető műveletekhez: hiba esetén új kapcsolattal próbálja újra.
 async function retry(fn,onRetry){
   for(let n=0,t0=Date.now();;n++){
@@ -300,14 +311,41 @@ let hiddenAt=0;
 function wake(){if(code&&!TEST&&navigator.wakeLock&&!document.hidden)navigator.wakeLock.request('screen').catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){hiddenAt=Date.now();return}
-  if(Date.now()-hiddenAt>3000)resetNet();
+  if(Date.now()-hiddenAt>3000){resetNet(true);sync()}
   wake();
 });
 // Játék közben 5 másodpercenként újrapróbálja, ha az adatok nem a szerverről jönnek.
 let offline=false;
-setInterval(()=>{if(!code||TEST||!offline||document.hidden)return;err=NETERR;render();resetNet()},5000);
-addEventListener('online',resetNet);
-addEventListener('pageshow',e=>{if(e.persisted)resetNet()});
+setInterval(()=>{if(!code||TEST||!offline||document.hidden)return;if(Date.now()-syncOk>9000){err=NETERR;render()}resetNet()},5000);
+addEventListener('online',()=>{resetNet(true);sync()});
+addEventListener('pageshow',e=>{if(e.persisted){resetNet(true);sync()}});
+// Őrszem: ha egy ideje nem jött friss adat, külön kéréssel megnézi, hol tart a játék, és ha lemaradt, felzárkózik.
+let lastData=0,lastSync=0,syncOk=0,syncing=false;
+const progress=g=>g.round*10+['lobby','topic','question','reveal','final'].indexOf(g.phase);
+const addAnswers=l=>{const m=new Map(A.map(a=>[a.round+'_'+a.id,a]));l.forEach(a=>m.set(a.round+'_'+a.id,a));A=[...m.values()]};
+const roundAnswers=async(m,c,r)=>(await m.getDocs(m.query(m.collection(m.db,`games/${c}/answers`),m.where('round','==',r)))).docs.map(d=>d.data());
+async function sync(){
+  const c=code;if(!lite||TEST||!c||syncing)return;
+  syncing=true;lastSync=Date.now();
+  try{
+    await limit((async()=>{
+      const m=await lite;if(!m)return;
+      const s=await m.getDoc(m.doc(m.db,'games/'+c));if(code!==c)return;
+      syncOk=Date.now();if(err===NETERR){err='';render()}
+      if(!s.exists())return gone();
+      const g=s.data();if(G&&progress(g)<=progress(G))return;
+      const[ps,as,t]=await Promise.all([m.getDocs(m.collection(m.db,`games/${c}/players`)),roundAnswers(m,c,g.round),m.getDoc(m.doc(m.db,`games/${c}/topics/${g.round}`))]);
+      if(code!==c||(G&&progress(g)<=progress(G)))return;
+      P=byJoin(ps.docs);addAnswers(as);if(t.exists())T={...T,[g.round]:t.data()};
+      G=g;gameSeen=true;after();resetNet();
+    })(),8000);
+  }catch(e){console.warn(e)}finally{syncing=false}
+}
+setInterval(()=>{
+  if(!code||TEST||document.hidden||(G&&G.phase==='final'))return;
+  const late=G&&G.phase==='question'&&elapsed()>G.timeLimit;
+  if(Date.now()-Math.max(lastData,lastSync)>(late?2000:offline||!G?4000:G.phase==='lobby'?10000:6000))sync();
+},500);
 
 function pickCode(){const a='ABCDEFGHJKMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 // Amíg egy létrehozás vagy belépés fut, a gombok nem indíthatnak másikat.
@@ -355,6 +393,8 @@ function reset(){
   clearTimeout(timer);timer=null;clearTimeout(stuckT);genning=0;revealed=0;botRound=0;botTopic=0;
 }
 function enter(c){reset();code=c;ls.set('qz_code',c);wake();listen(c);render()}
+const byJoin=l=>l.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.joined-b.joined);
+function gone(){const m=gameSeen?'A játékot lezárták.':'Ez a játék már nem létezik.';leave();err=m;render()}
 function listen(c){
   unsubs.forEach(u=>u());unsubs=[];let dead=false;
   const on=(q,f)=>unsubs.push(q.onSnapshot(s=>{if(code!==c||dead)return;f(s)},e=>{
@@ -362,12 +402,13 @@ function listen(c){
     setTimeout(()=>{if(code===c)listen(c)},2500);
   }));
   on(db.doc('games/'+c),s=>{
-    offline=!!s.cached;if(!offline&&err===NETERR)err='';
-    if(!s.exists){if(s.cached)return;const m=gameSeen?'A játékot lezárták.':'Ez a játék már nem létezik.';leave();err=m;render();return}
-    G=s.data();gameSeen=true;after();
+    offline=!!s.cached;if(!offline){lastData=Date.now();resetGap=8000;if(err===NETERR)err=''}
+    if(!s.exists){if(!s.cached)gone();return}
+    const g=s.data();if(G&&progress(g)<progress(G))return; // elavult adat nem viheti vissza a játékot
+    G=g;gameSeen=true;after();
   });
-  on(db.collection(`games/${c}/players`),s=>{P=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.joined-b.joined);after()});
-  on(db.collection(`games/${c}/answers`),s=>{A=s.docs.map(d=>d.data());after()});
+  on(db.collection(`games/${c}/players`),s=>{P=byJoin(s.docs);after()});
+  on(db.collection(`games/${c}/answers`),s=>{addAnswers(s.docs.map(d=>d.data()));after()});
   on(db.collection(`games/${c}/topics`),s=>{T={};s.docs.forEach(d=>T[d.id]=d.data());after()});
 }
 function leave(){reset();if(TEST){TEST=false;db=realDb}ls.set('qz_code','');code=null;err='';render()}
@@ -376,7 +417,7 @@ function after(){if(!G)return;tick();botTick();render()}
 // ---- a játék léptetése ----
 // Alapesetben a host léptet. Ha nem reagál (zárolt telefon, elment a net), kis késéssel a többiek sorban átveszik.
 // A step() csak akkor ír, ha a játék még ugyanabban a körben és szakaszban van, így egy lépés nem futhat le kétszer.
-const lag=()=>isHost()?0:4000+2000*Math.max(0,P.filter(p=>p.id!==G.hostId&&!p.id.startsWith('bot_')).findIndex(p=>p.id===ME.id));
+const lag=()=>isHost()?0:3000+1500*Math.max(0,P.filter(p=>p.id!==G.hostId&&!p.id.startsWith('bot_')).findIndex(p=>p.id===ME.id));
 const step=(phase,round,patch)=>{const d=gdoc();return retry(()=>d.step(g=>g.phase===phase&&g.round===round,patch))};
 const allIn=()=>P.length>0&&P.every(p=>A.some(a=>a.id===p.id&&a.round===G.round));
 function later(ms,f){const k=phaseKey,c=code;return setTimeout(()=>{if(code===c&&phaseKey===k)f()},ms)}
@@ -385,7 +426,7 @@ function tick(){
   if(k!==phaseKey){
     phaseKey=k;stuck=false;clearTimeout(timer);clearTimeout(stuckT);
     stuckT=later(25000,()=>{stuck=true;render()});
-    if(G.phase==='question')timer=later((G.timeLimit+3)*1000+lag(),reveal);
+    if(G.phase==='question')timer=later((G.timeLimit+2)*1000+lag(),reveal);
   }
   if(G.phase==='topic'&&!T[G.round])genning=0;
   if(G.phase==='topic'&&T[G.round]&&genning!==G.round){const r=genning=G.round;later(lag(),()=>T[r]?generate(T[r].text):genning=0)}
@@ -414,7 +455,12 @@ async function generate(topic){
 }
 async function reveal(){
   if(!G||G.phase!=='question'||revealed===G.round)return;
-  const r=revealed=G.round,{correct:cor,expl}=unseal();
+  const r=revealed=G.round,c=code,{correct:cor,expl}=unseal();
+  // Hiányzó válasznál előbb megnézi a szerveren, nem csak ide nem ért-e el, hogy senki ne veszítsen pontot.
+  if(!TEST&&lite&&!allIn()){
+    try{const l=await limit(lite.then(m=>m?roundAnswers(m,c,r):[]),3000);if(code!==c)return;addAnswers(l)}catch(e){console.warn(e)}
+    if(code!==c||G.phase!=='question'||G.round!==r)return;
+  }
   const scores={...G.scores},gains={};
   P.forEach(p=>{
     const a=A.find(x=>x.id===p.id&&x.round===r);
@@ -449,14 +495,27 @@ async function act(f){
 }
 const startGame=()=>act(()=>step('lobby',0,{phase:'topic',round:1,order:P.map(p=>p.id).sort(()=>Math.random()-.5)}));
 const nextRound=()=>act(()=>step('reveal',G.round,G.round>=G.total?{phase:'final'}:{phase:'topic',round:G.round+1,err:''}));
+// Játék közbeni írás: ha az élő kapcsolat nem igazolja vissza, a másik úton is elküldi. Kétszer beírva is ugyanaz az adat.
+function put(path,v){
+  const main=retry(()=>db.doc(path).set(v));if(TEST||!lite)return main;
+  let done=false;main.then(()=>done=true,()=>{});
+  const spare=(async()=>{
+    for(let i=0;i<4;i++){
+      await wait(2500);if(done)return;
+      try{const m=await lite;if(m)return await limit(m.setDoc(m.doc(m.db,path),v),6000)}catch(e){console.warn(e)}
+    }
+    throw new Error('put')
+  })();
+  return Promise.any([main,spare]);
+}
 function sendTopic(txt){
   if(!txt||T[G.round])return;
-  const d=db.doc(`games/${code}/topics/${G.round}`);return act(()=>retry(()=>d.set({text:txt,by:ME.id})));
+  const p=`games/${code}/topics/${G.round}`;return act(()=>put(p,{text:txt,by:ME.id}));
 }
 function answer(i){
   if(myAns()||elapsed()>=G.timeLimit)return;
-  const d=db.doc(`games/${code}/answers/${G.round}_${ME.id}`),a={round:G.round,id:ME.id,choice:i,secs:Math.min(G.timeLimit,elapsed())};
-  return act(()=>retry(()=>d.set(a)));
+  const p=`games/${code}/answers/${G.round}_${ME.id}`,a={round:G.round,id:ME.id,choice:i,secs:Math.min(G.timeLimit,elapsed())};
+  return act(()=>put(p,a));
 }
 const elapsed=()=>(Date.now()-qStart)/1000;
 
@@ -511,6 +570,8 @@ function picksHTML(i){
   return `<span class="picks" role="img" aria-label="${esc(who.map(p=>p.name).join(', '))}">${who.slice(0,max).map(p=>av(p,p.id===ME.id?'mine':'')).join('')}${who.length>max?`<b>+${who.length-max}</b>`:''}</span>`;
 }
 const boardHTML=nw=>{const two=G.phase==='reveal'||P.length>5;return `<div id="lb" class="board ${two?'two':''}" ${two?`style="grid-template-rows:repeat(${Math.ceil(P.length/2)},auto)"`:''}>${rowsHTML(nw)}</div>`};
+const LATE='Lejárt az idő, jön az eredmény…';
+const metaText=()=>elapsed()>=G.timeLimit?LATE:`${myAns()?'Válaszod beküldve. ':''}${A.filter(a=>a.round===G.round).length}/${P.length} játékos válaszolt`;
 function render(){
   document.documentElement.classList.toggle('g',!!(ready&&code&&G));
   if(!ready){$app.className='';$app.innerHTML=logo()+`<div class="panel c">${err?`<p class="err">${esc(err)}</p>`:'<div class="spin"></div><p class="mu">Kapcsolódás…</p>'}</div>`;return}
@@ -528,7 +589,7 @@ function render(){
   const mine=myAns(),host=isHost();
   const k=G.phase+'|'+G.round+'|'+G.qid;
   if(G.phase==='question'&&qKey!==k){qKey=k;qStart=Date.now()}
-  const got=A.filter(a=>a.round===G.round).length,meta=`${mine?'Válaszod beküldve. ':''}${got}/${P.length} játékos válaszolt`;
+  const got=A.filter(a=>a.round===G.round).length,meta=metaText();
   const s=[G.phase,G.round,P.length,mine?mine.choice:'-',G.phase==='question'?'':got,JSON.stringify(G.scores),Object.keys(T).length,G.err||'',err,host,G.phase==='topic'?pickerId():'',stuck].join('|');
   // Kérdés közben mások válasza csak a számlálót írja át, a válaszgombok nem épülnek újra.
   if(s===sig){const m=G.phase==='question'&&document.getElementById('meta');if(m&&m.textContent!==meta)m.textContent=meta;return}
@@ -577,6 +638,7 @@ setInterval(()=>{
   const left=Math.max(0,G.timeLimit-elapsed());
   rg.style.strokeDashoffset=276.5*(1-left/G.timeLimit);t.textContent=Math.ceil(left);
   document.getElementById('ring').classList.toggle('hot',left<=5&&left>0);
+  const m=document.getElementById('meta');if(left<=0&&m&&m.textContent!==LATE)m.textContent=LATE;
   if(left<=0&&!myAns())document.querySelectorAll('.tile').forEach(x=>x.disabled=true);
 },250);
 
@@ -642,31 +704,62 @@ function fromEmoji(e){
   x.fillStyle=g;x.fillRect(0,0,128,128);x.font='78px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,70);
   return c.toDataURL('image/jpeg',.8);
 }
+// Szelfi a játékon belül. Az iPhone saját kameraablaka weboldalról indítva néha fekete marad, ezért az csak tartalék.
+const CAMHELP='Nem jött kép a kamerából. Engedélyezd a kamerát a böngészőnek, zárd be a többi kamerát használó appot, és nyisd meg a játékot Safariban vagy Chrome-ban, ne üzenetküldő appon belül. Vagy válassz képet a telefonról.';
+function openCamera(box,onFail){
+  let stream=null,over=false;const stop=()=>{over=true;if(stream)stream.getTracks().forEach(t=>t.stop())};
+  const fail=e=>{if(over)return;console.warn(e);stop();onFail()};
+  const v=document.createElement('video');v.muted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');
+  const grab=n=>{
+    const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),w=v.videoWidth,h=v.videoHeight,s=Math.min(w,h);
+    x.translate(n,0);x.scale(-1,1);x.drawImage(v,(w-s)/2,(h-s)/2,s,s,0,0,n,n);return c;
+  };
+  const dark=()=>{if(!v.videoWidth)return true;const d=grab(16).getContext('2d').getImageData(0,0,16,16).data;for(let i=0;i<d.length;i+=4)if(Math.max(d[i],d[i+1],d[i+2])>14)return false;return true};
+  const cam={stop,ready:false,shoot:()=>grab(128).toDataURL('image/jpeg',.8)};
+  (async()=>{
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:640}}});
+      if(over)return stop();
+      v.srcObject=stream;box.replaceChildren(v);await v.play().catch(()=>{});
+      for(let i=0;i<20&&!over;i++){if(!dark()){cam.ready=true;if(cam.onready)cam.onready();return}await wait(250)}
+      fail(new Error('fekete kép'));
+    }catch(e){fail(e)}
+  })();
+  return cam;
+}
 function openAvatar(){
-  let pend=ME.photo||'',sel='';
+  let pend=ME.photo||'',sel='',cam=null,native=!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
   const m=document.createElement('div');m.className='modal';
   const EM=['🦄','🐸','🦊','🐼','🐙','🦖','🐵','🦁','🐧','🐝','🦋','🐲'];
-  m.innerHTML=`<div class="sheet"><h2 class="c">Profilkép</h2><div class="pv" id="pv"></div>
+  m.innerHTML=`<div class="sheet"><h2 class="c">Profilkép</h2><div class="pv" id="pv"></div><p class="err c" id="pe"></p>
   <button data-m="shot">📸 Szelfit készítek</button><button class="sec" data-m="gal">🖼️ Kép a telefonról</button>
   <p class="mu c" style="margin:16px 0 4px">vagy válassz egy figurát</p><div class="emojis">${EM.map(e=>`<div class="emo" role="button" tabindex="0" data-e="${e}">${e}</div>`).join('')}</div>
   <button data-m="save">Mentés</button><button class="sec" data-m="cancel">Mégse</button>
-  <input type="file" accept="image/*" capture="user" hidden id="f1"><input type="file" accept="image/*" hidden id="f2"><p class="err c" id="pe"></p></div>`;
+  <input type="file" accept="image/*" capture="user" hidden id="f1"><input type="file" accept="image/*" hidden id="f2"></div>`;
   document.body.appendChild(m);
   const pv=m.querySelector('#pv'),show=()=>{pv.innerHTML=pend&&okPhoto(pend)?`<img src="${pend}" alt="">`:esc((ME.name||'').trim().charAt(0).toUpperCase()||'🙂')};show();
-  const load=async f=>{if(!f)return;try{pend=await fromFile(f);sel='';m.querySelectorAll('.emo').forEach(x=>x.classList.remove('on'));show()}catch(e){m.querySelector('#pe').textContent='Nem sikerült beolvasni a képet.'}};
+  const shot=m.querySelector('[data-m=shot]'),pe=m.querySelector('#pe'),SELFIE='📸 Szelfit készítek';
+  const camOff=()=>{if(cam)cam.stop();cam=null;shot.disabled=false;shot.textContent=native?'📸 A telefon kamerájával':SELFIE},close=()=>{camOff();m.remove()};
+  const camOn=()=>{
+    pe.textContent='';shot.disabled=true;shot.textContent='Kamera indítása…';
+    cam=openCamera(pv,()=>{native=true;camOff();show();pe.textContent=CAMHELP});
+    cam.onready=()=>{shot.disabled=false;shot.textContent='📸 Fotó!'};
+  };
+  document.addEventListener('visibilitychange',function f(){if(!m.isConnected)return document.removeEventListener('visibilitychange',f);if(document.hidden&&cam&&cam.ready){camOff();show()}});
+  const load=async f=>{if(!f)return;camOff();pe.textContent='';try{pend=await fromFile(f);sel='';m.querySelectorAll('.emo').forEach(x=>x.classList.remove('on'));show()}catch(e){show();pe.textContent='Nem sikerült beolvasni a képet.'}};
   m.querySelector('#f1').onchange=e=>load(e.target.files[0]);
   m.querySelector('#f2').onchange=e=>load(e.target.files[0]);
   m.addEventListener('click',e=>{
     const em=e.target.closest('.emo');
-    if(em){m.querySelectorAll('.emo').forEach(x=>x.classList.toggle('on',x===em));pend=fromEmoji(em.dataset.e);show();return}
+    if(em){camOff();m.querySelectorAll('.emo').forEach(x=>x.classList.toggle('on',x===em));pend=fromEmoji(em.dataset.e);show();return}
     const b=e.target.closest('[data-m]');
-    if(e.target===m){m.remove();return}
-    if(!b)return;
+    if(e.target===m){close();return}
+    if(!b||b.disabled)return;
     const a=b.dataset.m;
-    if(a==='shot')m.querySelector('#f1').click();
+    if(a==='shot'){if(native)m.querySelector('#f1').click();else if(!cam)camOn();else if(cam.ready){pend=cam.shoot();sel='';m.querySelectorAll('.emo').forEach(x=>x.classList.remove('on'));camOff();show()}}
     else if(a==='gal')m.querySelector('#f2').click();
-    else if(a==='cancel')m.remove();
-    else if(a==='save'){ME.photo=pend;saveMe();const el=document.getElementById('myav');if(el)el.innerHTML=myAvHTML();m.remove()}
+    else if(a==='cancel')close();
+    else if(a==='save'){ME.photo=pend;saveMe();const el=document.getElementById('myav');if(el)el.innerHTML=myAvHTML();close()}
   });
 }
 $app.addEventListener('click',e=>{
